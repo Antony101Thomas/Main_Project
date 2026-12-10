@@ -30,7 +30,7 @@ app.add_middleware(
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 # Serve dashboard static files
-dashboard_path = os.path.abspath("../dashboard")
+dashboard_path = settings.DASHBOARD_DIR
 if os.path.exists(dashboard_path):
     app.mount("/dashboard", StaticFiles(directory=dashboard_path, html=True), name="dashboard")
 

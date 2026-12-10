@@ -1,0 +1,38 @@
+{
+  "product": "Hardware-Assisted Removable Media Security Gateway",
+  "latest": "1.0.0",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "channel": "STABLE",
+      "release_date": "2026-12-10",
+      "platform": "Windows 10 / 11 (x64)",
+      "summary": "Initial standalone desktop release bundling the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Cyber Defense HUD dashboard.",
+      "changelog": [
+        "Packaged complete backend + Cyber Defense HUD dashboard into a single-file Windows desktop executable (.exe)",
+        "Added native desktop window launcher via Edge WebView2 with automatic port selection and browser fallback",
+        "Configured isolated user data storage in %LOCALAPPDATA%\\HardwareSecurityGateway for SQLite WAL audit logs and quarantine",
+        "Included compressed .zip archive for quick distribution and checksum verification"
+      ],
+      "artifacts": [
+        {
+          "label": "Windows Standalone App (.exe)",
+          "type": "exe",
+          "filename": "HardwareSecurityGateway-v1.0.0.exe",
+          "url": "downloads/HardwareSecurityGateway-v1.0.0.exe",
+          "size": "21.12 MB",
+          "sha256": "2A6C0449D299CAD86186A9BCE6908B0AF02B736C15B6EDE2D9378E38CA8FAADC"
+        },
+        {
+          "label": "Compressed Archive (.zip)",
+          "type": "zip",
+          "filename": "HardwareSecurityGateway-v1.0.0-win64.zip",
+          "url": "downloads/HardwareSecurityGateway-v1.0.0-win64.zip",
+          "size": "20.87 MB",
+          "sha256": "D4D100519D83AD79FBA5535628DC6DA2FF74AF0177A870C2011A0D90783303AA"
+        }
+      ]
+    }
+  ]
+}
