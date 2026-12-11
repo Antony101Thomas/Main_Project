@@ -2,6 +2,7 @@
 
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -52,7 +53,46 @@ def _wait_for_server(url: str, timeout_seconds: float = 15.0) -> bool:
     return False
 
 
+def _ensure_desktop_shortcut_once() -> None:
+    """Create a Desktop shortcut on first run; respect user deletion thereafter."""
+    if not getattr(sys, "frozen", False):
+        return
+
+    data_dir = os.path.join(
+        os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),
+        "HardwareSecurityGateway",
+    )
+    os.makedirs(data_dir, exist_ok=True)
+    marker = os.path.join(data_dir, ".shortcut_created")
+    if os.path.exists(marker):
+        return
+
+    try:
+        exe_path = os.path.abspath(sys.executable)
+        ps_script = (
+            "$d=[Environment]::GetFolderPath('Desktop');"
+            "$l=Join-Path $d 'Hardware Security Gateway.lnk';"
+            "$w=New-Object -ComObject WScript.Shell;"
+            "$s=$w.CreateShortcut($l);"
+            f"$s.TargetPath='{exe_path}';"
+            f"$s.IconLocation='{exe_path},0';"
+            "$s.Description='Hardware-Assisted Removable Media Security Gateway v1.0.0';"
+            "$s.Save()"
+        )
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps_script],
+            check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            timeout=10,
+        )
+        with open(marker, "w", encoding="utf-8") as f:
+            f.write(exe_path)
+    except Exception:
+        pass
+
+
 def main() -> None:
+    _ensure_desktop_shortcut_once()
     port = _find_available_port(8000)
     base_url = f"http://127.0.0.1:{port}"
     dashboard_url = f"{base_url}/dashboard/"
