@@ -761,14 +761,6 @@
                     <span class="ed-info-label">Release Date</span>
                     <span class="ed-info-val" id="side-date">2026-12-10</span>
                 </div>
-                <div class="ed-info-item">
-                    <span class="ed-info-label">Install Directory</span>
-                    <span class="ed-info-val" id="side-install">%LOCALAPPDATA%\Programs\HardwareSecurityGateway</span>
-                </div>
-                <div class="ed-info-item">
-                    <span class="ed-info-label">Audit Database</span>
-                    <span class="ed-info-val" id="side-db">%LOCALAPPDATA%\HardwareSecurityGateway\gateway_audit.db</span>
-                </div>
             </aside>
         </div>
     </div>
@@ -813,8 +805,6 @@
                     document.getElementById("side-version").textContent = isMobile ? "v1.0.0 (Upcoming)" : "v1.0.0 (Stable)";
                     document.getElementById("side-os").textContent = isMobile ? "Android 10+ (APK)" : "Windows 10 / 11 (64-bit)";
                     document.getElementById("side-date").textContent = isMobile ? "Coming Soon" : "2026-12-10";
-                    document.getElementById("side-install").textContent = isMobile ? "Android Package Installer" : "%LOCALAPPDATA%\\Programs\\HardwareSecurityGateway";
-                    document.getElementById("side-db").textContent = isMobile ? "App Internal Storage" : "%LOCALAPPDATA%\\HardwareSecurityGateway\\gateway_audit.db";
                 });
             });
 
