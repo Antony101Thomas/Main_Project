@@ -37,6 +37,11 @@ class Settings(BaseSettings):
 
     # Bundled asset paths
     DASHBOARD_DIR: str = os.path.join(_BUNDLE_DIR, "dashboard")
+    APP_ICON_PATH: str = os.path.join(
+        _BUNDLE_DIR if getattr(sys, "frozen", False) else _DATA_DIR,
+        "assets",
+        "app_icon.ico",
+    )
 
     # Scanner settings
     CLAMAV_SOCKET: str = "/var/run/clamav/clamd.ctl"

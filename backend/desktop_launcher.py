@@ -83,7 +83,8 @@ def main() -> None:
             height=860,
             min_size=(1024, 680),
         )
-        webview.start()
+        icon_path = settings.APP_ICON_PATH if os.path.exists(settings.APP_ICON_PATH) else None
+        webview.start(icon=icon_path)
     except Exception:
         webbrowser.open(dashboard_url)
         try:
