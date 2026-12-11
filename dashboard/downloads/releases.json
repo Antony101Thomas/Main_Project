@@ -23,7 +23,7 @@
           "filename": "HardwareSecurityGateway-v1.0.0.exe",
           "url": "downloads/HardwareSecurityGateway-v1.0.0.exe",
           "size": "21.58 MB",
-          "sha256": "658A47FBE8FE75F0F90EB10E7CD31C7B873DDF3AE53CECD52134315A0C6C41A8"
+          "sha256": "1AD89A40F449A6932E91CFCB0D4B76D3924A37EB7AE512D261085876109018AC"
         },
         {
           "label": "Compressed Archive (.zip)",
@@ -31,7 +31,7 @@
           "filename": "HardwareSecurityGateway-v1.0.0-win64.zip",
           "url": "downloads/HardwareSecurityGateway-v1.0.0-win64.zip",
           "size": "21.34 MB",
-          "sha256": "5EFFEAD6B4C97BCD17F7EF84B7D70751D4C03EAF4C0B7C1DF21685DD68932193"
+          "sha256": "3F31D303F14B38CA957777EA93FEC3B56FC8643B949E2153C44C1C8EE2739E9A"
         }
       ]
     }

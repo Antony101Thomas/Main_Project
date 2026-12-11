@@ -9,6 +9,10 @@ import threading
 import time
 import urllib.request
 import webbrowser
+try:
+    import winreg
+except ImportError:
+    winreg = None
 
 # Ensure windowed PyInstaller executables never crash on None stdout/stderr.
 if sys.stdout is None or sys.stderr is None:
@@ -54,6 +58,41 @@ def _wait_for_server(url: str, timeout_seconds: float = 15.0) -> bool:
     return False
 
 
+def _register_windows_uninstall(installed_exe: str, install_dir: str, data_dir: str) -> None:
+    """Register app in Windows Settings -> Installed apps (HKCU Uninstall)."""
+    if winreg is None:
+        return
+
+    uninstall_cmd = os.path.join(install_dir, "uninstall.cmd")
+    script = (
+        "@echo off\r\n"
+        "taskkill /F /IM HardwareSecurityGateway.exe >nul 2>&1\r\n"
+        "taskkill /F /IM HardwareSecurityGateway-v1.0.0.exe >nul 2>&1\r\n"
+        "powershell -NoProfile -Command \"Remove-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hardware Security Gateway.lnk') -Force -ErrorAction SilentlyContinue\"\r\n"
+        f"reg delete \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\HardwareSecurityGateway\" /f >nul 2>&1\r\n"
+        f"rmdir /s /q \"{data_dir}\" >nul 2>&1\r\n"
+        f"start /b \"\" cmd /c \"timeout /t 1 /nobreak >nul & rmdir /s /q \\\"{install_dir}\\\"\"\r\n"
+    )
+    try:
+        with open(uninstall_cmd, "w", encoding="utf-8") as f:
+            f.write(script)
+
+        size_kb = max(1, int(os.path.getsize(installed_exe) // 1024)) if os.path.exists(installed_exe) else 22000
+        key_path = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\HardwareSecurityGateway"
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path) as key:
+            winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, "Hardware Security Gateway")
+            winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, settings.VERSION)
+            winreg.SetValueEx(key, "Publisher", 0, winreg.REG_SZ, "Antony Thomas")
+            winreg.SetValueEx(key, "DisplayIcon", 0, winreg.REG_SZ, f'"{installed_exe}",0')
+            winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, install_dir)
+            winreg.SetValueEx(key, "UninstallString", 0, winreg.REG_SZ, f'cmd.exe /c "{uninstall_cmd}"')
+            winreg.SetValueEx(key, "NoModify", 0, winreg.REG_DWORD, 1)
+            winreg.SetValueEx(key, "NoRepair", 0, winreg.REG_DWORD, 1)
+            winreg.SetValueEx(key, "EstimatedSize", 0, winreg.REG_DWORD, size_kb)
+    except Exception:
+        pass
+
+
 def _ensure_desktop_shortcut_once() -> None:
     """Install app to LocalAppData\\Programs and create Desktop shortcut on first run."""
     if not getattr(sys, "frozen", False):
@@ -74,6 +113,8 @@ def _ensure_desktop_shortcut_once() -> None:
                 shutil.copy2(current_exe, installed_exe)
     except Exception:
         installed_exe = current_exe
+
+    _register_windows_uninstall(installed_exe, install_dir, data_dir)
 
     marker = os.path.join(data_dir, ".shortcut_created")
     if os.path.exists(marker):
