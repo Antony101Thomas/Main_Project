@@ -1,6 +1,7 @@
 """Standalone desktop launcher for Hardware Security Gateway."""
 
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -54,28 +55,38 @@ def _wait_for_server(url: str, timeout_seconds: float = 15.0) -> bool:
 
 
 def _ensure_desktop_shortcut_once() -> None:
-    """Create a Desktop shortcut on first run; respect user deletion thereafter."""
+    """Install app to LocalAppData\\Programs and create Desktop shortcut on first run."""
     if not getattr(sys, "frozen", False):
         return
 
-    data_dir = os.path.join(
-        os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),
-        "HardwareSecurityGateway",
-    )
+    local_app_data = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+    data_dir = os.path.join(local_app_data, "HardwareSecurityGateway")
     os.makedirs(data_dir, exist_ok=True)
+
+    install_dir = os.path.join(local_app_data, "Programs", "HardwareSecurityGateway")
+    os.makedirs(install_dir, exist_ok=True)
+    installed_exe = os.path.join(install_dir, "HardwareSecurityGateway.exe")
+    current_exe = os.path.abspath(sys.executable)
+
+    try:
+        if os.path.normcase(current_exe) != os.path.normcase(installed_exe):
+            if not os.path.exists(installed_exe) or os.path.getsize(current_exe) != os.path.getsize(installed_exe):
+                shutil.copy2(current_exe, installed_exe)
+    except Exception:
+        installed_exe = current_exe
+
     marker = os.path.join(data_dir, ".shortcut_created")
     if os.path.exists(marker):
         return
 
     try:
-        exe_path = os.path.abspath(sys.executable)
         ps_script = (
             "$d=[Environment]::GetFolderPath('Desktop');"
             "$l=Join-Path $d 'Hardware Security Gateway.lnk';"
             "$w=New-Object -ComObject WScript.Shell;"
             "$s=$w.CreateShortcut($l);"
-            f"$s.TargetPath='{exe_path}';"
-            f"$s.IconLocation='{exe_path},0';"
+            f"$s.TargetPath='{installed_exe}';"
+            f"$s.IconLocation='{installed_exe},0';"
             "$s.Description='Hardware-Assisted Removable Media Security Gateway v1.0.0';"
             "$s.Save()"
         )
@@ -86,7 +97,7 @@ def _ensure_desktop_shortcut_once() -> None:
             timeout=10,
         )
         with open(marker, "w", encoding="utf-8") as f:
-            f.write(exe_path)
+            f.write(installed_exe)
     except Exception:
         pass
 
