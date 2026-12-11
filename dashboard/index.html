@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardware Security Gateway | Official App Download</title>
+    <title>Hardware Security Gateway Files | Official Download</title>
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="shortcut icon" href="assets/favicon.ico">
     <link rel="stylesheet" href="css/styles.css">
@@ -11,169 +11,222 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-        .releases-shell {
-            max-width: 1180px;
+        .sf-shell {
+            max-width: 1220px;
             margin: 0 auto;
-            padding: 32px 24px 56px;
+            padding: 20px 24px 56px;
             position: relative;
             z-index: 10;
         }
 
-        .releases-topbar {
+        .sf-topbar {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            padding: 18px 24px;
-            margin-bottom: 28px;
+            padding: 14px 22px;
+            margin-bottom: 18px;
             background: var(--bg-surface);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: var(--panel-border);
-            border-radius: 16px;
+            border-radius: 14px;
             box-shadow: var(--hud-shadow);
             flex-wrap: wrap;
         }
 
-        .releases-brand {
+        .sf-brand {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
         }
 
-        .releases-brand-title {
+        .sf-brand-title {
             font-family: var(--font-tactical);
-            font-size: 1.25rem;
+            font-size: 1.1rem;
             font-weight: 700;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.4px;
             color: var(--text-primary);
         }
 
-        .releases-brand-sub {
+        .sf-brand-sub {
             font-family: var(--font-mono);
-            font-size: 0.72rem;
-            letter-spacing: 1.4px;
+            font-size: 0.7rem;
+            letter-spacing: 1.2px;
             color: var(--cyan-neon);
-            text-transform: uppercase;
         }
 
-        .releases-nav-actions {
+        .sf-breadcrumb {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .sf-breadcrumb span {
+            color: var(--cyan-neon);
+        }
+
+        .sf-project-header {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 18px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
         }
 
-        .hero-release-card {
+        .sf-project-title {
+            font-family: var(--font-tactical);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.15;
+        }
+
+        .sf-project-sub {
+            color: var(--text-muted);
+            font-size: 0.94rem;
+            margin-top: 4px;
+        }
+
+        .sf-project-author {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--cyan-neon);
+            margin-top: 4px;
+        }
+
+        .sf-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 22px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .sf-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sf-main-card {
             position: relative;
             background: var(--bg-surface);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: var(--panel-border-bright);
-            border-radius: 20px;
-            padding: 32px;
+            border: var(--panel-border);
+            border-radius: 16px;
             box-shadow: var(--hud-shadow);
-            margin-bottom: 28px;
+            overflow: hidden;
         }
 
-        .hero-release-header {
+        .sf-tabs {
             display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 20px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+            background: rgba(5, 8, 17, 0.45);
+            overflow-x: auto;
+        }
+
+        .sf-tab-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+            font-family: var(--font-tactical);
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            padding: 14px 22px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .sf-tab-btn:hover {
+            color: var(--cyan-neon);
+            background: var(--cyan-subtle);
+        }
+
+        .sf-tab-btn.active {
+            color: var(--emerald-neon);
+            border-bottom-color: var(--emerald-neon);
+            background: var(--emerald-subtle);
+        }
+
+        .sf-tab-panel {
+            display: none;
+            padding: 24px;
+        }
+
+        .sf-tab-panel.active {
+            display: block;
+        }
+
+        .sf-cta-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
             flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .sf-btn-download-main {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            background: linear-gradient(135deg, #00c875, #00f0ff);
+            color: #041019;
+            font-family: var(--font-tactical);
+            font-weight: 700;
+            box-shadow: 0 0 22px rgba(0, 255, 157, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .sf-btn-download-main:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.55);
+        }
+
+        .sf-btn-download-main .cta-top {
+            font-size: 1rem;
+            letter-spacing: 0.6px;
+        }
+
+        .sf-btn-download-main .cta-sub {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            opacity: 0.9;
+        }
+
+        .sf-quick-links {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
             margin-bottom: 20px;
         }
 
-        .hero-tag-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-
-        .hero-release-title {
-            font-family: var(--font-tactical);
-            font-size: 2rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: var(--text-primary);
-            margin-bottom: 8px;
-        }
-
-        .hero-release-desc {
-            color: var(--text-muted);
-            font-size: 0.96rem;
-            line-height: 1.6;
-            max-width: 760px;
-        }
-
-        .release-meta-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 14px;
-            margin: 22px 0 26px;
-        }
-
-        .release-meta-pod {
-            background: var(--bg-card);
-            border: var(--panel-border);
-            border-radius: 12px;
-            padding: 14px 16px;
-        }
-
-        .release-meta-label {
-            display: block;
-            font-family: var(--font-mono);
-            font-size: 0.7rem;
-            letter-spacing: 1.2px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-
-        .release-meta-val {
-            font-family: var(--font-tactical);
-            font-size: 1.05rem;
-            font-weight: 700;
+        .sf-quick-links a {
             color: var(--cyan-neon);
-        }
-
-        .download-actions-row {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        .download-btn-primary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
             text-decoration: none;
-            width: auto;
-            padding: 14px 26px;
         }
 
-        .download-btn-secondary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            text-decoration: none;
-            padding: 13px 20px;
-            font-size: 0.85rem;
+        .sf-quick-links a:hover {
+            text-decoration: underline;
         }
 
         .download-transfer-panel {
-            margin-top: 20px;
-            padding: 18px 20px;
-            border-radius: 14px;
+            margin: 16px 0 20px;
+            padding: 16px 18px;
+            border-radius: 12px;
             border: var(--panel-border-bright);
             background: var(--bg-card);
-            box-shadow: 0 0 24px rgba(0, 240, 255, 0.08);
         }
 
         .transfer-head {
@@ -182,7 +235,7 @@
             justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .transfer-title-group {
@@ -194,27 +247,25 @@
 
         .transfer-filename {
             font-family: var(--font-mono);
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 700;
             color: var(--text-primary);
         }
 
         .transfer-pct {
             font-family: var(--font-tactical);
-            font-size: 1.35rem;
+            font-size: 1.25rem;
             font-weight: 700;
             color: var(--cyan-neon);
-            letter-spacing: 1px;
         }
 
         .transfer-bar-track {
             width: 100%;
-            height: 14px;
+            height: 12px;
             border-radius: 999px;
             background: rgba(5, 8, 17, 0.8);
             border: 1px solid rgba(0, 240, 255, 0.25);
             overflow: hidden;
-            position: relative;
         }
 
         .transfer-bar-fill {
@@ -222,20 +273,18 @@
             width: 0%;
             border-radius: 999px;
             background: linear-gradient(90deg, var(--cyan-neon), var(--emerald-neon));
-            box-shadow: 0 0 16px var(--cyan-glow);
             transition: width 0.12s ease-out;
-            position: relative;
         }
 
         .transfer-foot {
-            margin-top: 10px;
+            margin-top: 8px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
             flex-wrap: wrap;
             font-family: var(--font-mono);
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             color: var(--text-muted);
         }
 
@@ -243,44 +292,91 @@
             background: var(--crimson-subtle);
             border: 1px solid rgba(255, 0, 85, 0.45);
             color: var(--crimson-threat);
-            padding: 4px 12px;
+            padding: 4px 10px;
             border-radius: 6px;
             font-family: var(--font-mono);
             font-size: 0.72rem;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s ease;
         }
 
-        .btn-cancel-dl:hover {
-            box-shadow: 0 0 12px var(--crimson-glow);
+        .sf-path-bar {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 10px 0;
+            border-top: 1px solid rgba(0, 240, 255, 0.14);
+            margin-top: 6px;
         }
 
-        .checksum-box {
-            margin-top: 22px;
-            padding: 14px 16px;
-            border-radius: 12px;
-            background: var(--bg-card);
-            border: var(--panel-border);
-            display: flex;
-            flex-direction: column;
+        .sf-path-bar strong {
+            color: var(--cyan-neon);
+        }
+
+        .sf-file-link {
+            color: var(--cyan-neon);
+            text-decoration: none;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            font-size: 0.84rem;
+            display: inline-flex;
+            align-items: center;
             gap: 8px;
         }
 
-        .checksum-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            font-family: var(--font-mono);
-            font-size: 0.76rem;
-            color: var(--text-muted);
+        .sf-file-link:hover {
+            text-decoration: underline;
+            color: var(--emerald-neon);
         }
 
-        .checksum-hash {
+        .sf-sidebar-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: var(--panel-border);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: var(--hud-shadow);
+        }
+
+        .sf-sidebar-title {
+            font-family: var(--font-tactical);
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 1px;
             color: var(--text-primary);
-            word-break: break-all;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+        }
+
+        .sf-info-item {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: var(--panel-border);
+            margin-bottom: 10px;
+        }
+
+        .sf-info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .sf-info-label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .sf-info-val {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-primary);
+            word-break: break-word;
         }
 
         .btn-copy-hash {
@@ -292,153 +388,21 @@
             font-family: var(--font-mono);
             font-size: 0.72rem;
             cursor: pointer;
-            transition: all 0.2s ease;
         }
 
-        .btn-copy-hash:hover {
-            border-color: var(--cyan-neon);
-            box-shadow: 0 0 12px var(--cyan-glow);
-        }
-
-        .releases-grid {
-            display: grid;
-            grid-template-columns: 1.55fr 1fr;
-            gap: 24px;
-            align-items: start;
-        }
-
-        @media (max-width: 960px) {
-            .releases-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .version-card {
-            background: var(--bg-card);
-            border: var(--panel-border);
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 16px;
-            transition: border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .version-card:last-child {
-            margin-bottom: 0;
-        }
-
-        .version-card:hover {
-            border-color: var(--cyan-neon);
-            transform: translateY(-2px);
-        }
-
-        .version-card-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
-        .version-num {
-            font-family: var(--font-tactical);
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .version-date {
-            font-family: var(--font-mono);
-            font-size: 0.76rem;
-            color: var(--text-muted);
-        }
-
-        .changelog-list {
-            margin: 12px 0 16px 18px;
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            line-height: 1.6;
-        }
-
-        .changelog-list li + li {
-            margin-top: 6px;
-        }
-
-        .version-download-links {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .install-steps {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            margin-top: 12px;
-        }
-
-        .install-step {
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-            background: var(--bg-card);
-            border: var(--panel-border);
-            border-radius: 12px;
-            padding: 14px;
-        }
-
-        .step-num {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: var(--cyan-subtle);
-            border: var(--panel-border);
-            color: var(--cyan-neon);
-            font-family: var(--font-mono);
-            font-weight: 700;
-            font-size: 0.8rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .step-body strong {
-            display: block;
-            font-family: var(--font-tactical);
-            font-size: 0.94rem;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .step-body span {
-            font-size: 0.84rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .step-body code {
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
-            color: var(--cyan-neon);
-            background: var(--cyan-subtle);
-            padding: 2px 6px;
-            border-radius: 4px;
-        }
-
-        body.light-theme .hero-release-title,
-        body.light-theme .releases-brand-title,
-        body.light-theme .version-num,
-        body.light-theme .step-body strong,
-        body.light-theme .checksum-hash,
+        body.light-theme .sf-brand-title,
+        body.light-theme .sf-project-title,
+        body.light-theme .sf-sidebar-title,
+        body.light-theme .sf-info-val,
         body.light-theme .transfer-filename {
             color: #0f172a !important;
         }
 
-        body.light-theme .release-meta-pod,
-        body.light-theme .checksum-box,
-        body.light-theme .version-card,
-        body.light-theme .install-step,
+        body.light-theme .sf-tabs {
+            background: #f1f5f9 !important;
+        }
+
+        body.light-theme .sf-info-item,
         body.light-theme .download-transfer-panel {
             background: #f8fafc !important;
             border: 1px solid rgba(2, 132, 199, 0.2) !important;
@@ -446,7 +410,6 @@
 
         body.light-theme .transfer-bar-track {
             background: #e2e8f0 !important;
-            border-color: rgba(2, 132, 199, 0.35) !important;
         }
     </style>
 </head>
@@ -455,17 +418,18 @@
     <div class="ambient-glow cyan-orb"></div>
     <div class="ambient-glow emerald-orb"></div>
 
-    <div class="releases-shell">
-        <header class="releases-topbar">
-            <div class="releases-brand">
+    <div class="sf-shell">
+        <!-- Top Portal Header -->
+        <header class="sf-topbar">
+            <div class="sf-brand">
                 <img src="assets/logo.png" alt="Hardware Security Gateway Logo" class="app-logo-sm" />
                 <div>
-                    <div class="releases-brand-title">GATEWAY DEFENSE // DOWNLOAD PORTAL</div>
-                    <div class="releases-brand-sub">OFFICIAL DESKTOP APPLICATION &amp; VERSION ARCHIVE</div>
+                    <div class="sf-brand-title">GATEWAY DEFENSE // DOWNLOAD PORTAL</div>
+                    <div class="sf-brand-sub">OFFICIAL DESKTOP APPLICATION DISTRIBUTION</div>
                 </div>
             </div>
-            <div class="releases-nav-actions">
-                <span class="badge-emerald-sm">DESKTOP-ONLY APP DISTRIBUTION</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="badge-emerald-sm">WINDOWS X64 RELEASE</span>
                 <button id="btn-theme-toggle" class="btn-cyber-ghost btn-theme-toggle" title="Toggle Light / Dark Mode">
                     <span class="theme-icon">☀️</span>
                     <span class="theme-text">LIGHT</span>
@@ -473,131 +437,219 @@
             </div>
         </header>
 
-        <!-- Latest Release Hero Card -->
-        <section class="hero-release-card" id="latest-release-hero">
-            <div class="hud-bracket top-left"></div>
-            <div class="hud-bracket top-right"></div>
-            <div class="hud-bracket bottom-left"></div>
-            <div class="hud-bracket bottom-right"></div>
+        <!-- Breadcrumb -->
+        <div class="sf-breadcrumb">
+            Home / Security Software / Removable Media / <span>Hardware Security Gateway</span> / Files
+        </div>
 
-            <div class="hero-release-header">
-                <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
-                    <img src="assets/logo.png" alt="Hardware Security Gateway App Icon" class="app-logo-lg" />
-                    <div>
-                        <div class="hero-tag-row">
-                            <span class="badge-emerald-sm" id="hero-channel-badge">LATEST STABLE // v1.0.0</span>
-                            <span class="badge-cyan" id="hero-platform-badge">WINDOWS 10/11 X64</span>
+        <!-- Project Banner Header -->
+        <div class="sf-project-header">
+            <img src="assets/logo.png" alt="Hardware Security Gateway App Icon" class="app-logo-lg" />
+            <div>
+                <h1 class="sf-project-title">Hardware Security Gateway Files</h1>
+                <p class="sf-project-sub">Hardware-Assisted Removable Media Security Gateway &amp; 9-Stage Inspection Console</p>
+                <p class="sf-project-author">Brought to you by: Antony Thomas</p>
+            </div>
+        </div>
+
+        <!-- Two-Column SourceForge-Style Layout -->
+        <div class="sf-layout">
+            <!-- Left Main Card -->
+            <main class="sf-main-card">
+                <div class="hud-bracket top-left"></div>
+                <div class="hud-bracket top-right"></div>
+                <div class="hud-bracket bottom-left"></div>
+                <div class="hud-bracket bottom-right"></div>
+
+                <!-- Tabs -->
+                <div class="sf-tabs" role="tablist">
+                    <button class="sf-tab-btn active" data-sf-tab="files">Files</button>
+                    <button class="sf-tab-btn" data-sf-tab="summary">Summary</button>
+                    <button class="sf-tab-btn" data-sf-tab="changelog">Changelog</button>
+                    <button class="sf-tab-btn" data-sf-tab="checksums">Checksums</button>
+                    <button class="sf-tab-btn" data-sf-tab="setup">Setup Guide</button>
+                </div>
+
+                <!-- Tab: Files -->
+                <section id="sf-panel-files" class="sf-tab-panel active">
+                    <div class="sf-cta-row">
+                        <a href="downloads/HardwareSecurityGateway-v1.0.0.exe"
+                           download="HardwareSecurityGateway-v1.0.0.exe"
+                           class="sf-btn-download-main"
+                           data-download-label="HardwareSecurityGateway-v1.0.0.exe">
+                            <span class="cta-top">⬇️ Download Latest Version</span>
+                            <span class="cta-sub">HardwareSecurityGateway-v1.0.0.exe (21.58 MB)</span>
+                        </a>
+                        <a href="downloads/HardwareSecurityGateway-v1.0.0-win64.zip"
+                           download="HardwareSecurityGateway-v1.0.0-win64.zip"
+                           class="btn-cyber-ghost"
+                           data-download-label="HardwareSecurityGateway-v1.0.0-win64.zip"
+                           style="text-decoration:none;padding:14px 18px;">
+                            📦 Download .ZIP (21.34 MB)
+                        </a>
+                    </div>
+
+                    <div class="sf-quick-links">
+                        <div>Windows Installer/App: <a href="downloads/HardwareSecurityGateway-v1.0.0.exe" download="HardwareSecurityGateway-v1.0.0.exe" data-download-label="HardwareSecurityGateway-v1.0.0.exe">HardwareSecurityGateway-v1.0.0.exe</a></div>
+                        <div>Compressed Archive: <a href="downloads/HardwareSecurityGateway-v1.0.0-win64.zip" download="HardwareSecurityGateway-v1.0.0-win64.zip" data-download-label="HardwareSecurityGateway-v1.0.0-win64.zip">HardwareSecurityGateway-v1.0.0-win64.zip</a></div>
+                    </div>
+
+                    <!-- Live Download Progress Panel -->
+                    <div id="download-transfer-panel" class="download-transfer-panel hidden">
+                        <div class="transfer-head">
+                            <div class="transfer-title-group">
+                                <img src="assets/logo.png" alt="App Logo" class="app-logo-xs" />
+                                <span class="badge-cyan" id="transfer-status-badge">TRANSFERRING</span>
+                                <span class="transfer-filename" id="transfer-filename">HardwareSecurityGateway-v1.0.0.exe</span>
+                            </div>
+                            <span class="transfer-pct" id="transfer-pct">0%</span>
                         </div>
-                        <h1 class="hero-release-title" id="hero-title">Hardware Security Gateway v1.0.0</h1>
-                        <p class="hero-release-desc" id="hero-summary">
-                            Initial standalone desktop release bundling the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Cyber Defense HUD desktop console.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="release-meta-grid">
-                <div class="release-meta-pod">
-                    <span class="release-meta-label">ACTIVE VERSION</span>
-                    <span class="release-meta-val" id="meta-version">v1.0.0</span>
-                </div>
-                <div class="release-meta-pod">
-                    <span class="release-meta-label">RELEASE DATE</span>
-                    <span class="release-meta-val" id="meta-date">2026-12-10</span>
-                </div>
-                <div class="release-meta-pod">
-                    <span class="release-meta-label">EXECUTABLE SIZE</span>
-                    <span class="release-meta-val" id="meta-exe-size">21.58 MB</span>
-                </div>
-                <div class="release-meta-pod">
-                    <span class="release-meta-label">ARCHIVE (.ZIP) SIZE</span>
-                    <span class="release-meta-val" id="meta-zip-size">21.34 MB</span>
-                </div>
-            </div>
-
-            <div class="download-actions-row" id="hero-download-actions">
-                <a href="downloads/HardwareSecurityGateway-v1.0.0.exe"
-                   download="HardwareSecurityGateway-v1.0.0.exe"
-                   class="btn-cyber-laser download-btn-primary"
-                   data-download-label="HardwareSecurityGateway-v1.0.0.exe">
-                    <span>⬇️ DOWNLOAD APP (.EXE)</span>
-                    <span class="laser-shine"></span>
-                </a>
-                <a href="downloads/HardwareSecurityGateway-v1.0.0-win64.zip"
-                   download="HardwareSecurityGateway-v1.0.0-win64.zip"
-                   class="btn-cyber-ghost download-btn-secondary"
-                   data-download-label="HardwareSecurityGateway-v1.0.0-win64.zip">
-                    <span>📦 DOWNLOAD COMPRESSED (.ZIP)</span>
-                </a>
-            </div>
-
-            <div id="download-transfer-panel" class="download-transfer-panel hidden">
-                <div class="transfer-head">
-                    <div class="transfer-title-group">
-                        <img src="assets/logo.png" alt="App Logo" class="app-logo-xs" />
-                        <span class="badge-cyan" id="transfer-status-badge">TRANSFERRING</span>
-                        <span class="transfer-filename" id="transfer-filename">HardwareSecurityGateway-v1.0.0.exe</span>
-                    </div>
-                    <span class="transfer-pct" id="transfer-pct">0%</span>
-                </div>
-                <div class="transfer-bar-track">
-                    <div class="transfer-bar-fill" id="transfer-bar-fill"></div>
-                </div>
-                <div class="transfer-foot">
-                    <span id="transfer-stats">0.00 MB / 0.00 MB • 0.00 MB/s</span>
-                    <button type="button" id="btn-cancel-download" class="btn-cancel-dl">ABORT TRANSFER</button>
-                </div>
-            </div>
-
-            <div class="checksum-box" id="hero-checksums">
-                <div class="checksum-row">
-                    <span><strong>EXE SHA-256:</strong> <span class="checksum-hash">1AD89A40F449A6932E91CFCB0D4B76D3924A37EB7AE512D261085876109018AC</span></span>
-                    <button type="button" class="btn-copy-hash" data-hash="1AD89A40F449A6932E91CFCB0D4B76D3924A37EB7AE512D261085876109018AC">COPY</button>
-                </div>
-                <div class="checksum-row">
-                    <span><strong>ZIP SHA-256:</strong> <span class="checksum-hash">3F31D303F14B38CA957777EA93FEC3B56FC8643B949E2153C44C1C8EE2739E9A</span></span>
-                    <button type="button" class="btn-copy-hash" data-hash="3F31D303F14B38CA957777EA93FEC3B56FC8643B949E2153C44C1C8EE2739E9A">COPY</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Version History & Installation Guide -->
-        <div class="releases-grid">
-            <section class="cyber-card">
-                <div class="card-title-bar">
-                    <h2>VERSION HISTORY &amp; CHANGELOG</h2>
-                    <span class="badge-cyan" id="release-count-badge">1 RELEASE</span>
-                </div>
-                <div id="version-history-list"></div>
-            </section>
-
-            <aside class="cyber-card">
-                <div class="card-title-bar">
-                    <h2>INSTALLATION &amp; LAUNCH GUIDE</h2>
-                    <span class="badge-emerald-sm">DESKTOP APP</span>
-                </div>
-                <div class="install-steps">
-                    <div class="install-step">
-                        <div class="step-num">01</div>
-                        <div class="step-body">
-                            <strong>Download Desktop Package</strong>
-                            <span>Click <code>DOWNLOAD APP (.EXE)</code> or <code>.ZIP</code> above and track live transfer progress directly on this page.</span>
+                        <div class="transfer-bar-track">
+                            <div class="transfer-bar-fill" id="transfer-bar-fill"></div>
+                        </div>
+                        <div class="transfer-foot">
+                            <span id="transfer-stats">0.00 MB / 0.00 MB • 0.00 MB/s</span>
+                            <button type="button" id="btn-cancel-download" class="btn-cancel-dl">ABORT</button>
                         </div>
                     </div>
-                    <div class="install-step">
-                        <div class="step-num">02</div>
-                        <div class="step-body">
-                            <strong>Run Standalone Application</strong>
-                            <span>Open <code>HardwareSecurityGateway-v1.0.0.exe</code>. If Windows SmartScreen prompts on an unsigned build, choose <em>More info &rarr; Run anyway</em>.</span>
+
+                    <div class="sf-path-bar">
+                        <strong>Home</strong> / releases / <strong>v1.0.0</strong>
+                    </div>
+
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Modified</th>
+                                <th>Size</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sf-files-tbody">
+                            <tr>
+                                <td>
+                                    <a href="downloads/HardwareSecurityGateway-v1.0.0.exe"
+                                       download="HardwareSecurityGateway-v1.0.0.exe"
+                                       class="sf-file-link"
+                                       data-download-label="HardwareSecurityGateway-v1.0.0.exe">
+                                        <img src="assets/logo.png" alt="" class="app-logo-xs" />
+                                        <span>HardwareSecurityGateway-v1.0.0.exe</span>
+                                    </a>
+                                </td>
+                                <td>2026-12-10</td>
+                                <td>21.58 MB</td>
+                                <td><span class="badge-emerald-sm">Windows App (.exe)</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <a href="downloads/HardwareSecurityGateway-v1.0.0-win64.zip"
+                                       download="HardwareSecurityGateway-v1.0.0-win64.zip"
+                                       class="sf-file-link"
+                                       data-download-label="HardwareSecurityGateway-v1.0.0-win64.zip">
+                                        <span>📦</span>
+                                        <span>HardwareSecurityGateway-v1.0.0-win64.zip</span>
+                                    </a>
+                                </td>
+                                <td>2026-12-10</td>
+                                <td>21.34 MB</td>
+                                <td><span class="badge-cyan">Compressed (.zip)</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <a href="downloads/releases.json"
+                                       download="releases.json"
+                                       class="sf-file-link"
+                                       data-download-label="releases.json">
+                                        <span>📄</span>
+                                        <span>releases.json</span>
+                                    </a>
+                                </td>
+                                <td>2026-12-10</td>
+                                <td>1.7 KB</td>
+                                <td><span class="badge-cyan">Release Manifest</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Tab: Summary -->
+                <section id="sf-panel-summary" class="sf-tab-panel">
+                    <h2 style="font-family:var(--font-tactical);margin-bottom:10px;color:var(--text-primary);">About Hardware Security Gateway</h2>
+                    <p style="color:var(--text-muted);line-height:1.65;margin-bottom:16px;">
+                        An independent security appliance interface designed to inspect untrusted removable storage (USB drives, SD cards) before contents are exposed to a host computer. The desktop application bundles the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Cyber Defense HUD console.
+                    </p>
+                    <ul style="margin-left:18px;color:var(--text-muted);line-height:1.8;">
+                        <li><strong>9-Stage Detection Pipeline:</strong> SHA-256 hashing, Magic-Byte/MIME validation, ClamAV, YARA rules, and Policy TTS scoring.</li>
+                        <li><strong>Native Desktop Window:</strong> Launches automatically in an isolated desktop window with no browser setup required.</li>
+                        <li><strong>Standard Windows Integration:</strong> Installs to <code>%LOCALAPPDATA%\Programs\HardwareSecurityGateway</code> with Desktop shortcut and Windows Settings uninstall support.</li>
+                    </ul>
+                </section>
+
+                <!-- Tab: Changelog -->
+                <section id="sf-panel-changelog" class="sf-tab-panel">
+                    <div id="version-history-list"></div>
+                </section>
+
+                <!-- Tab: Checksums -->
+                <section id="sf-panel-checksums" class="sf-tab-panel">
+                    <h2 style="font-family:var(--font-tactical);margin-bottom:12px;color:var(--text-primary);">SHA-256 Verification</h2>
+                    <div class="sf-info-item">
+                        <span class="sf-info-label">HardwareSecurityGateway-v1.0.0.exe (21.58 MB)</span>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                            <span class="sf-info-val">1AD89A40F449A6932E91CFCB0D4B76D3924A37EB7AE512D261085876109018AC</span>
+                            <button type="button" class="btn-copy-hash" data-hash="1AD89A40F449A6932E91CFCB0D4B76D3924A37EB7AE512D261085876109018AC">COPY</button>
                         </div>
                     </div>
-                    <div class="install-step">
-                        <div class="step-num">03</div>
-                        <div class="step-body">
-                            <strong>Access Full Security Console</strong>
-                            <span>The native desktop window launches automatically with the Operator Login, Peripheral Matrix, and 9-Stage Inspection Dashboard.</span>
+                    <div class="sf-info-item">
+                        <span class="sf-info-label">HardwareSecurityGateway-v1.0.0-win64.zip (21.34 MB)</span>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                            <span class="sf-info-val">3F31D303F14B38CA957777EA93FEC3B56FC8643B949E2153C44C1C8EE2739E9A</span>
+                            <button type="button" class="btn-copy-hash" data-hash="3F31D303F14B38CA957777EA93FEC3B56FC8643B949E2153C44C1C8EE2739E9A">COPY</button>
                         </div>
                     </div>
+                </section>
+
+                <!-- Tab: Setup Guide -->
+                <section id="sf-panel-setup" class="sf-tab-panel">
+                    <h2 style="font-family:var(--font-tactical);margin-bottom:12px;color:var(--text-primary);">Installation &amp; Uninstall</h2>
+                    <div class="sf-info-item">
+                        <span class="sf-info-label">01 // Download &amp; Launch</span>
+                        <span class="sf-info-val">Download <code>HardwareSecurityGateway-v1.0.0.exe</code> and double-click to run.</span>
+                    </div>
+                    <div class="sf-info-item">
+                        <span class="sf-info-label">02 // Automatic Installation</span>
+                        <span class="sf-info-val">Installs to <code>%LOCALAPPDATA%\Programs\HardwareSecurityGateway\HardwareSecurityGateway.exe</code> and creates a Desktop shortcut on first launch.</span>
+                    </div>
+                    <div class="sf-info-item">
+                        <span class="sf-info-label">03 // Uninstall</span>
+                        <span class="sf-info-val">Open <strong>Windows Settings → Apps → Installed apps</strong> and uninstall <strong>Hardware Security Gateway</strong>.</span>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Right Sidebar (Available Project Info) -->
+            <aside class="sf-sidebar-card">
+                <div class="sf-sidebar-title">RELEASE INFORMATION</div>
+                <div class="sf-info-item">
+                    <span class="sf-info-label">Latest Version</span>
+                    <span class="sf-info-val" style="color:var(--emerald-neon);font-weight:700;">v1.0.0 (Stable)</span>
+                </div>
+                <div class="sf-info-item">
+                    <span class="sf-info-label">Target OS</span>
+                    <span class="sf-info-val">Windows 10 / 11 (64-bit)</span>
+                </div>
+                <div class="sf-info-item">
+                    <span class="sf-info-label">Release Date</span>
+                    <span class="sf-info-val">2026-12-10</span>
+                </div>
+                <div class="sf-info-item">
+                    <span class="sf-info-label">Install Directory</span>
+                    <span class="sf-info-val">%LOCALAPPDATA%\Programs\HardwareSecurityGateway</span>
+                </div>
+                <div class="sf-info-item">
+                    <span class="sf-info-label">Audit Database</span>
+                    <span class="sf-info-val">%LOCALAPPDATA%\HardwareSecurityGateway\gateway_audit.db</span>
                 </div>
             </aside>
         </div>
@@ -629,62 +681,26 @@
             }
             applyTheme(currentTheme);
 
-            const fallbackManifest = {
-                latest: "1.0.0",
-                releases: [
-                    {
-                        version: "1.0.0",
-                        tag: "v1.0.0",
-                        channel: "STABLE",
-                        release_date: "2026-12-10",
-                        platform: "Windows 10 / 11 (x64)",
-                        summary: "Initial standalone desktop release bundling the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Cyber Defense HUD desktop console.",
-                        changelog: [
-                            "Packaged complete backend + Cyber Defense HUD desktop console into a single-file Windows executable (.exe)",
-                            "Embedded custom Hardware Security Gateway app icon across File Explorer, Desktop, Taskbar, and app window",
-                            "Added native desktop window launcher via Edge WebView2 with automatic port selection",
-                            "Configured isolated user data storage in %LOCALAPPDATA%\\HardwareSecurityGateway for SQLite WAL audit logs and quarantine",
-                            "Included compressed .zip archive for quick distribution and checksum verification"
-                        ],
-                        artifacts: [
-                            {
-                                label: "Windows Standalone App (.exe)",
-                                type: "exe",
-                                filename: "HardwareSecurityGateway-v1.0.0.exe",
-                                url: "downloads/HardwareSecurityGateway-v1.0.0.exe",
-                                size: "21.58 MB",
-                                sha256: "1AD89A40F449A6932E91CFCB0D4B76D3924A37EB7AE512D261085876109018AC"
-                            },
-                            {
-                                label: "Compressed Archive (.zip)",
-                                type: "zip",
-                                filename: "HardwareSecurityGateway-v1.0.0-win64.zip",
-                                url: "downloads/HardwareSecurityGateway-v1.0.0-win64.zip",
-                                size: "21.34 MB",
-                                sha256: "3F31D303F14B38CA957777EA93FEC3B56FC8643B949E2153C44C1C8EE2739E9A"
-                            }
-                        ]
-                    }
-                ]
-            };
+            // In-page tab switching
+            document.querySelectorAll(".sf-tab-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const target = btn.getAttribute("data-sf-tab");
+                    document.querySelectorAll(".sf-tab-btn").forEach((b) => b.classList.remove("active"));
+                    document.querySelectorAll(".sf-tab-panel").forEach((p) => p.classList.remove("active"));
+                    btn.classList.add("active");
+                    const panel = document.getElementById(`sf-panel-${target}`);
+                    if (panel) panel.classList.add("active");
+                });
+            });
 
-            function escapeHtml(text) {
-                const div = document.createElement("div");
-                div.textContent = text;
-                return div.innerHTML;
-            }
-
+            // Live % download streamer
             let activeController = null;
-
             function formatMB(bytes) {
                 return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
             }
 
             async function startTrackedDownload(url, filename) {
-                if (activeController) {
-                    activeController.abort();
-                }
-
+                if (activeController) activeController.abort();
                 const panel = document.getElementById("download-transfer-panel");
                 const badge = document.getElementById("transfer-status-badge");
                 const nameEl = document.getElementById("transfer-filename");
@@ -705,7 +721,6 @@
 
                 activeController = new AbortController();
                 panel.classList.remove("hidden");
-                panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
                 badge.className = "badge-cyan";
                 badge.textContent = "TRANSFERRING";
                 nameEl.textContent = filename;
@@ -713,18 +728,12 @@
                 barEl.style.width = "0%";
                 statsEl.textContent = "Initializing secure stream...";
                 cancelBtn.classList.remove("hidden");
-                cancelBtn.onclick = () => {
-                    if (activeController) activeController.abort();
-                };
+                cancelBtn.onclick = () => { if (activeController) activeController.abort(); };
 
                 const startedAt = performance.now();
-
                 try {
                     const response = await fetch(url, { signal: activeController.signal });
-                    if (!response.ok || !response.body) {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
-
+                    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
                     const totalBytes = parseInt(response.headers.get("Content-Length") || "0", 10);
                     const reader = response.body.getReader();
                     const chunks = [];
@@ -735,10 +744,8 @@
                         if (done) break;
                         chunks.push(value);
                         received += value.byteLength;
-
                         const elapsedSec = Math.max((performance.now() - startedAt) / 1000, 0.05);
                         const speedMBps = (received / (1024 * 1024)) / elapsedSec;
-
                         if (totalBytes > 0) {
                             const pct = Math.min(100, Math.round((received / totalBytes) * 100));
                             pctEl.textContent = `${pct}%`;
@@ -790,85 +797,45 @@
                 }
             }
 
-            function bindFeedbackAndCopy() {
-                document.querySelectorAll("[data-download-label]").forEach((link) => {
-                    link.addEventListener("click", (e) => {
-                        e.preventDefault();
-                        const url = link.getAttribute("href");
-                        const file = link.getAttribute("data-download-label");
-                        startTrackedDownload(url, file);
-                    });
+            document.querySelectorAll("[data-download-label]").forEach((link) => {
+                link.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    startTrackedDownload(link.getAttribute("href"), link.getAttribute("data-download-label"));
                 });
+            });
 
-                document.querySelectorAll(".btn-copy-hash").forEach((btn) => {
-                    btn.addEventListener("click", async () => {
-                        const hash = btn.getAttribute("data-hash");
-                        try {
-                            await navigator.clipboard.writeText(hash);
-                            const orig = btn.textContent;
-                            btn.textContent = "COPIED";
-                            setTimeout(() => { btn.textContent = orig; }, 1400);
-                        } catch (_) {}
-                    });
+            document.querySelectorAll(".btn-copy-hash").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(btn.getAttribute("data-hash"));
+                        const orig = btn.textContent;
+                        btn.textContent = "COPIED";
+                        setTimeout(() => { btn.textContent = orig; }, 1400);
+                    } catch (_) {}
                 });
-            }
+            });
 
-            function renderReleases(manifest) {
-                const releases = manifest.releases || [];
-                const countBadge = document.getElementById("release-count-badge");
-                const listEl = document.getElementById("version-history-list");
-
-                if (countBadge) {
-                    countBadge.textContent = `${releases.length} ${releases.length === 1 ? "RELEASE" : "RELEASES"}`;
-                }
-
-                if (releases.length > 0) {
-                    const latest = releases[0];
-                    const exeArt = (latest.artifacts || []).find((a) => a.type === "exe");
-                    const zipArt = (latest.artifacts || []).find((a) => a.type === "zip");
-
-                    document.getElementById("hero-channel-badge").textContent = `LATEST ${latest.channel} // ${latest.tag}`;
-                    document.getElementById("hero-platform-badge").textContent = latest.platform.toUpperCase();
-                    document.getElementById("hero-title").textContent = `Hardware Security Gateway ${latest.tag}`;
-                    document.getElementById("hero-summary").textContent = latest.summary;
-                    document.getElementById("meta-version").textContent = latest.tag;
-                    document.getElementById("meta-date").textContent = latest.release_date;
-                    if (exeArt) document.getElementById("meta-exe-size").textContent = exeArt.size;
-                    if (zipArt) document.getElementById("meta-zip-size").textContent = zipArt.size;
-                }
-
-                if (listEl) {
-                    listEl.innerHTML = releases.map((rel, idx) => {
-                        const items = (rel.changelog || []).map((c) => `<li>${escapeHtml(c)}</li>`).join("");
-                        const links = (rel.artifacts || []).map((art) => {
-                            return `<a href="${escapeHtml(art.url)}" download="${escapeHtml(art.filename)}" class="btn-cyber-ghost" data-download-label="${escapeHtml(art.filename)}" style="text-decoration:none;">⬇️ ${escapeHtml(art.filename)} (${escapeHtml(art.size)})</a>`;
-                        }).join("");
-
+            // Populate Changelog tab from releases.json
+            fetch("downloads/releases.json")
+                .then((r) => (r.ok ? r.json() : Promise.reject()))
+                .then((data) => {
+                    const list = document.getElementById("version-history-list");
+                    if (!list) return;
+                    list.innerHTML = (data.releases || []).map((rel) => {
+                        const items = (rel.changelog || []).map((c) => `<li>${c}</li>`).join("");
                         return `
-                            <article class="version-card">
-                                <div class="version-card-head">
-                                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                                        <img src="assets/logo.png" alt="App Logo" class="app-logo-xs" />
-                                        <span class="version-num">${escapeHtml(rel.tag)}</span>
-                                        <span class="${idx === 0 ? "badge-emerald-sm" : "badge-cyan"}">${idx === 0 ? "CURRENT" : escapeHtml(rel.channel)}</span>
-                                    </div>
-                                    <span class="version-date">RELEASED: ${escapeHtml(rel.release_date)}</span>
+                            <div class="sf-info-item" style="padding:16px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                                    <strong style="font-family:var(--font-tactical);font-size:1.1rem;color:var(--text-primary);">${rel.tag} (${rel.channel})</strong>
+                                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">Released: ${rel.release_date}</span>
                                 </div>
-                                <p style="color:var(--text-muted);font-size:0.88rem;line-height:1.55;">${escapeHtml(rel.summary)}</p>
-                                <ul class="changelog-list">${items}</ul>
-                                <div class="version-download-links">${links}</div>
-                            </article>
+                                <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:10px;">${rel.summary}</p>
+                                <ul style="margin-left:18px;color:var(--text-muted);font-size:0.85rem;line-height:1.6;">${items}</ul>
+                            </div>
                         `;
                     }).join("");
-                }
-
-                bindFeedbackAndCopy();
-            }
-
-            fetch("downloads/releases.json")
-                .then((res) => (res.ok ? res.json() : Promise.reject()))
-                .then((data) => renderReleases(data))
-                .catch(() => renderReleases(fallbackManifest));
+                })
+                .catch(() => {});
         });
     </script>
 </body>
