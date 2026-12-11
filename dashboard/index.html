@@ -3,960 +3,641 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardware Security Gateway | Official Release</title>
+    <title>Hardware Security Gateway | Cyber Defense Terminal</title>
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="shortcut icon" href="assets/favicon.ico">
+    <link rel="stylesheet" href="css/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-page: #ffffff;
-            --bg-surface: #ffffff;
-            --bg-blush: #ebf9ee;
-            --bg-subtle: #f5f5f5;
-            --text-main: #111111;
-            --text-muted: #555555;
-            --text-soft: #767676;
-            --accent-rose: #169e2d;
-            --accent-rose-light: #bfecc7;
-            --accent-noir: #111111;
-            --border-hairline: 1px solid #e5e5e5;
-            --border-strong: 1px solid #cccccc;
-            --font-editorial: 'Cormorant Garamond', Georgia, serif;
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            --font-mono: 'JetBrains Mono', Consolas, monospace;
-            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.04);
-        }
-
-        body.noir-mode {
-            --bg-page: #0b0b0b;
-            --bg-surface: #141414;
-            --bg-blush: #122416;
-            --bg-subtle: #181818;
-            --text-main: #ffffff;
-            --text-muted: #b5b5b5;
-            --text-soft: #888888;
-            --accent-rose: #2ce046;
-            --accent-rose-light: rgba(44, 224, 70, 0.25);
-            --accent-noir: #ffffff;
-            --border-hairline: 1px solid #2a2a2a;
-            --border-strong: 1px solid #444444;
-            --shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.55);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-page);
-            color: var(--text-main);
-            font-family: var(--font-sans);
-            min-height: 100vh;
-            transition: background-color 0.3s ease, color 0.3s ease;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .hidden { display: none !important; }
-
-        .ed-shell {
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 28px 28px 64px;
-        }
-
-        /* Top Editorial Bar */
-        .ed-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 16px 0 22px;
-            border-bottom: var(--border-hairline);
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
-
-        .ed-brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .ed-logo-sm {
-            width: 38px;
-            height: 38px;
-            border-radius: 8px;
-            object-fit: contain;
-        }
-
-        .ed-logo-lg {
-            width: 72px;
-            height: 72px;
-            border-radius: 14px;
-            object-fit: contain;
-            box-shadow: var(--shadow-soft);
-        }
-
-        .ed-logo-xs {
-            width: 22px;
-            height: 22px;
-            border-radius: 5px;
-            object-fit: contain;
-        }
-
-        .ed-brand-name {
-            font-family: var(--font-editorial);
-            font-size: 1.45rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-
-        .ed-brand-tag {
-            font-size: 0.68rem;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            color: var(--text-soft);
-            margin-top: 2px;
-        }
-
-        .ed-topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .ed-pill {
-            font-size: 0.68rem;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            padding: 6px 12px;
-            background: var(--bg-blush);
-            color: var(--accent-rose);
-            border: 1px solid var(--accent-rose-light);
-            font-weight: 600;
-        }
-
-        .ed-btn-ghost {
-            background: transparent;
-            border: var(--border-hairline);
-            color: var(--text-main);
-            font-family: var(--font-sans);
-            font-size: 0.72rem;
-            font-weight: 500;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            padding: 8px 16px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .ed-btn-ghost:hover {
-            border-color: var(--text-main);
-            background: var(--bg-blush);
-        }
-
-        /* Breadcrumb & Hero Header */
-        .ed-breadcrumb {
-            font-size: 0.72rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--text-soft);
-            margin-bottom: 18px;
-        }
-
-        .ed-breadcrumb span {
-            color: var(--accent-rose);
-            font-weight: 600;
-        }
-
-        .ed-project-header {
-            display: flex;
-            align-items: center;
-            gap: 22px;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-        }
-
-        .ed-project-title {
-            font-family: var(--font-editorial);
-            font-size: 2.6rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            line-height: 1.08;
-        }
-
-        .ed-project-sub {
-            color: var(--text-muted);
-            font-size: 0.94rem;
-            margin-top: 6px;
-            font-weight: 300;
-        }
-
-        .ed-project-author {
-            font-size: 0.74rem;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--accent-rose);
-            margin-top: 6px;
-            font-weight: 600;
-        }
-
-        /* Two-Column SourceForge-Style Grid */
-        .ed-layout {
-            display: grid;
-            grid-template-columns: 1fr 310px;
-            gap: 28px;
-            align-items: start;
-        }
-
-        @media (max-width: 960px) {
-            .ed-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .ed-main-card {
-            background: var(--bg-surface);
-            border: var(--border-hairline);
-            box-shadow: var(--shadow-soft);
-        }
-
-        .ed-tabs {
-            display: flex;
-            border-bottom: var(--border-hairline);
-            background: var(--bg-subtle);
-            overflow-x: auto;
-        }
-
-        .ed-tab-btn {
-            background: transparent;
-            border: none;
-            border-bottom: 2px solid transparent;
-            color: var(--text-muted);
-            font-family: var(--font-sans);
-            font-size: 0.74rem;
-            font-weight: 500;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            padding: 16px 24px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .ed-tab-btn:hover {
-            color: var(--text-main);
-        }
-
-        .ed-tab-btn.active {
-            color: var(--text-main);
-            border-bottom-color: var(--accent-rose);
-            background: var(--bg-surface);
-            font-weight: 600;
-        }
-
-        .ed-tab-panel {
-            display: none;
-            padding: 28px;
-        }
-
-        .ed-tab-panel.active {
-            display: block;
-        }
-
-        /* Primary CTA */
-        .ed-cta-row {
-            display: flex;
-            align-items: stretch;
-            gap: 14px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
-
-        .ed-btn-primary {
-            display: inline-flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 14px 30px;
-            text-decoration: none;
-            background: var(--accent-noir);
-            color: var(--bg-surface);
-            transition: opacity 0.2s ease, transform 0.15s ease;
-        }
-
-        .ed-btn-primary:hover {
-            opacity: 0.88;
-            transform: translateY(-1px);
-        }
-
-        .ed-btn-primary .cta-top {
-            font-size: 0.78rem;
-            font-weight: 600;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-        }
-
-        .ed-btn-primary .cta-sub {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            opacity: 0.78;
-            margin-top: 3px;
-        }
-
-        .ed-quick-links {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            margin-bottom: 22px;
-        }
-
-        .ed-quick-links a {
-            color: var(--accent-rose);
-            text-decoration: none;
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
-        }
-
-        .ed-quick-links a:hover {
-            text-decoration: underline;
-        }
-
-        /* Live Transfer Panel */
-        .download-transfer-panel {
-            margin: 18px 0 22px;
-            padding: 18px 20px;
-            border: 1px solid var(--accent-rose-light);
-            background: var(--bg-blush);
-        }
-
-        .transfer-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
-        .transfer-title-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .transfer-filename {
-            font-family: var(--font-mono);
-            font-size: 0.82rem;
-            font-weight: 500;
-        }
-
-        .transfer-pct {
-            font-family: var(--font-editorial);
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent-rose);
-        }
-
-        .transfer-bar-track {
-            width: 100%;
-            height: 6px;
-            background: rgba(17, 17, 17, 0.1);
-            overflow: hidden;
-        }
-
-        body.noir-mode .transfer-bar-track {
-            background: rgba(247, 243, 240, 0.14);
-        }
-
-        .transfer-bar-fill {
-            height: 100%;
-            width: 0%;
-            background: var(--accent-rose);
-            transition: width 0.12s ease-out;
-        }
-
-        .transfer-foot {
-            margin-top: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            font-family: var(--font-mono);
-            font-size: 0.74rem;
-            color: var(--text-muted);
-        }
-
-        .btn-cancel-dl {
-            background: transparent;
-            border: var(--border-strong);
-            color: var(--text-main);
-            padding: 4px 12px;
-            font-size: 0.68rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-
-        /* File Explorer Table */
-        .ed-path-bar {
-            font-family: var(--font-mono);
-            font-size: 0.76rem;
-            color: var(--text-soft);
-            padding: 14px 0 10px;
-            border-top: var(--border-hairline);
-        }
-
-        .ed-path-bar strong {
-            color: var(--text-main);
-        }
-
-        .ed-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 6px;
-        }
-
-        .ed-table th {
-            text-align: left;
-            font-size: 0.68rem;
-            font-weight: 600;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--text-soft);
-            padding: 12px 10px;
-            border-bottom: var(--border-strong);
-        }
-
-        .ed-table td {
-            padding: 14px 10px;
-            border-bottom: var(--border-hairline);
-            font-size: 0.86rem;
-            color: var(--text-muted);
-        }
-
-        .ed-table tr:hover td {
-            background: var(--bg-blush);
-        }
-
-        .ed-file-link {
-            color: var(--text-main);
-            text-decoration: none;
-            font-family: var(--font-mono);
-            font-size: 0.82rem;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .ed-file-link:hover {
-            color: var(--accent-rose);
-            text-decoration: underline;
-        }
-
-        /* Right Sidebar */
-        .ed-sidebar-card {
-            background: var(--bg-surface);
-            border: var(--border-hairline);
-            padding: 22px;
-            box-shadow: var(--shadow-soft);
-        }
-
-        .ed-sidebar-title {
-            font-family: var(--font-editorial);
-            font-size: 1.25rem;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: var(--border-hairline);
-        }
-
-        .ed-info-item {
-            padding: 12px 0;
-            border-bottom: var(--border-hairline);
-        }
-
-        .ed-info-item:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .ed-info-label {
-            display: block;
-            font-size: 0.66rem;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: var(--text-soft);
-            margin-bottom: 4px;
-        }
-
-        .ed-info-val {
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
-            color: var(--text-main);
-            word-break: break-word;
-        }
-
-        .btn-copy-hash {
-            background: transparent;
-            border: var(--border-hairline);
-            color: var(--text-main);
-            padding: 4px 12px;
-            font-size: 0.68rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-
-        .btn-copy-hash:hover {
-            background: var(--bg-blush);
-            border-color: var(--accent-rose);
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
-<body>
-    <div class="ed-shell">
-        <header class="ed-topbar">
-            <div class="ed-brand">
-                <img src="assets/logo.png" alt="Hardware Security Gateway Logo" class="ed-logo-sm" />
-                <div>
-                    <div class="ed-brand-name">Hardware Security Gateway</div>
-                    <div class="ed-brand-tag">Official Desktop Distribution</div>
+<body class="cyber-theme">
+    <!-- Cyber Background Grid & Ambient Particle Glow -->
+    <div class="cyber-grid-overlay"></div>
+    <div class="ambient-glow cyan-orb"></div>
+    <div class="ambient-glow emerald-orb"></div>
+
+
+    <!-- Step 0: High-Tech Cyber Security Access Terminal -->
+    <div id="login-page" class="login-page-wrapper">
+        <div class="cyber-hud-card">
+            <!-- HUD Corner Brackets -->
+            <div class="hud-bracket top-left"></div>
+            <div class="hud-bracket top-right"></div>
+            <div class="hud-bracket bottom-left"></div>
+            <div class="hud-bracket bottom-right"></div>
+
+            <!-- Left Panel: Holographic Cyber Defense Matrix / Radar Core -->
+            <div class="cyber-visual-panel">
+                <div class="cyber-radar-scene">
+                    <svg class="radar-hud-svg" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Outer Range Rings -->
+                        <circle cx="180" cy="180" r="160" stroke="rgba(0, 240, 255, 0.15)" stroke-width="1.5" stroke-dasharray="4 6" />
+                        <circle cx="180" cy="180" r="130" stroke="rgba(0, 240, 255, 0.25)" stroke-width="1" />
+                        <circle cx="180" cy="180" r="95" stroke="rgba(0, 255, 157, 0.3)" stroke-width="1.5" stroke-dasharray="10 5" />
+                        <circle cx="180" cy="180" r="60" stroke="rgba(0, 240, 255, 0.4)" stroke-width="1" />
+
+                        <!-- Crosshair Axes -->
+                        <line x1="180" y1="10" x2="180" y2="350" stroke="rgba(0, 240, 255, 0.18)" stroke-width="1" stroke-dasharray="4 4" />
+                        <line x1="10" y1="180" x2="350" y2="180" stroke="rgba(0, 240, 255, 0.18)" stroke-width="1" stroke-dasharray="4 4" />
+
+                        <!-- Rotating Outer Dial Ring with Graduation Ticks -->
+                        <g class="rotating-dial-cw">
+                            <circle cx="180" cy="180" r="148" stroke="rgba(0, 240, 255, 0.45)" stroke-width="2" stroke-dasharray="12 18 2 18" />
+                            <polygon points="180,24 176,34 184,34" fill="#00f0ff" />
+                            <polygon points="180,336 176,326 184,326" fill="#00f0ff" />
+                            <polygon points="24,180 34,176 34,184" fill="#00f0ff" />
+                            <polygon points="336,180 326,176 326,184" fill="#00f0ff" />
+                        </g>
+
+                        <!-- Counter-Rotating Segmented Arcs -->
+                        <g class="rotating-dial-ccw">
+                            <circle cx="180" cy="180" r="112" stroke="rgba(0, 255, 157, 0.65)" stroke-width="2.5" stroke-dasharray="50 30 15 30" />
+                        </g>
+
+                        <!-- 360-Degree Animated Radar Sweep Beam -->
+                        <g class="radar-sweep-beam">
+                            <path d="M180 180 L330 180 A150 150 0 0 0 286 74 Z" fill="url(#radarGradient)" opacity="0.6" />
+                            <line x1="180" y1="180" x2="330" y2="180" stroke="#00f0ff" stroke-width="2" />
+                        </g>
+
+                        <!-- Central Hexagonal Cyber Shield Core -->
+                        <g class="pulsing-shield-core">
+                            <polygon points="180,140 215,160 215,200 180,220 145,200 145,160" fill="rgba(0, 240, 255, 0.12)" stroke="#00f0ff" stroke-width="2.5" />
+                            <polygon points="180,148 206,163 206,197 180,212 154,197 154,163" fill="rgba(0, 255, 157, 0.15)" stroke="#00ff9d" stroke-width="1.5" />
+                            <!-- Central Lock / Shield Glyph -->
+                            <path d="M174 176 L186 176 C188 176 190 178 190 180 L190 192 C190 194 188 196 186 196 L174 196 C172 196 170 194 170 192 L170 180 C170 178 172 176 174 176 Z" fill="#00ff9d" />
+                            <path d="M173 176 L173 171 C173 167 176 164 180 164 C184 164 187 167 187 171 L187 176" stroke="#00ff9d" stroke-width="2" fill="none" />
+                        </g>
+
+                        <!-- Radar Gradient Definition -->
+                        <defs>
+                            <radialGradient id="radarGradient" cx="180" cy="180" r="160" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.6" />
+                                <stop offset="60%" stop-color="#00f0ff" stop-opacity="0.1" />
+                                <stop offset="100%" stop-color="#00f0ff" stop-opacity="0" />
+                            </radialGradient>
+                        </defs>
+                    </svg>
                 </div>
             </div>
-            <div class="ed-topbar-right">
-                <div class="ed-platform-switch" role="group" aria-label="Platform Switcher" style="display:inline-flex;border:var(--border-hairline);background:var(--bg-subtle);">
-                    <button type="button" class="ed-btn-ghost platform-btn active" data-platform="desktop" style="border:none;background:var(--accent-noir);color:var(--bg-surface);">Desktop</button>
-                    <button type="button" class="ed-btn-ghost platform-btn" data-platform="mobile" style="border:none;">Mobile</button>
-                </div>
-                <button id="btn-theme-toggle" class="ed-btn-ghost" title="Switch Ivory / Noir Theme">
-                    <span class="theme-text">NOIR MODE</span>
-                </button>
-            </div>
-        </header>
 
-        <div class="ed-breadcrumb">
-            Home / Security Software / Removable Media / <span>Hardware Security Gateway</span> / Files
-        </div>
-
-        <div class="ed-project-header">
-            <img src="assets/logo.png" alt="Hardware Security Gateway App Icon" class="ed-logo-lg" />
-            <div>
-                <h1 class="ed-project-title">Hardware Security Gateway Files</h1>
-                <p class="ed-project-sub">Hardware-Assisted Removable Media Security Gateway &amp; 9-Stage Inspection Console</p>
-                <p class="ed-project-author">By Group 4</p>
-            </div>
-        </div>
-
-        <div class="ed-layout">
-            <main class="ed-main-card">
-                <div class="ed-tabs" role="tablist">
-                    <button class="ed-tab-btn active" data-ed-tab="files">Files</button>
-                    <button class="ed-tab-btn" data-ed-tab="summary">Summary</button>
-                    <button class="ed-tab-btn" data-ed-tab="changelog">Changelog</button>
-                    <button class="ed-tab-btn" data-ed-tab="checksums">Checksums</button>
-                    <button class="ed-tab-btn" data-ed-tab="setup">Setup Guide</button>
-                </div>
-
-                <!-- Files Tab -->
-                <section id="ed-panel-files" class="ed-tab-panel active">
-                    <div id="platform-desktop-view">
-                    <div class="sf-cta-row" style="display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
-                        <a href="downloads/HardwareSecurityGateway-v1.0.0.exe"
-                           download="HardwareSecurityGateway-v1.0.0.exe"
-                           class="ed-btn-primary"
-                           data-download-label="HardwareSecurityGateway-v1.0.0.exe">
-                            <span class="cta-top">Download Latest Version</span>
-                            <span class="cta-sub">HardwareSecurityGateway-v1.0.0.exe (21.58 MB)</span>
-                        </a>
-                        <a href="downloads/HardwareSecurityGateway-v1.0.0-win64.zip"
-                           download="HardwareSecurityGateway-v1.0.0-win64.zip"
-                           class="ed-btn-ghost"
-                           data-download-label="HardwareSecurityGateway-v1.0.0-win64.zip">
-                            <span>Download .ZIP (21.34 MB)</span>
-                        </a>
+            <!-- Right Panel: Operator Security Clearance Console -->
+            <div class="cyber-form-panel">
+                <div class="terminal-header">
+                    <div class="terminal-brand-row">
+                        <img src="assets/logo.png" alt="Hardware Security Gateway Logo" class="app-logo-md" />
+                        <div>
+                            <div class="terminal-badge">SECURE ACCESS TERMINAL</div>
+                            <h1 class="cyber-title">OPERATOR CLEARANCE</h1>
+                        </div>
                     </div>
+                    <p class="cyber-subtitle">Hardware-Assisted Removable Media Gateway Interface</p>
+                </div>
 
-                    <div id="download-transfer-panel" class="download-transfer-panel hidden">
-                        <div class="transfer-head">
-                            <div class="transfer-title-group">
-                                <img src="assets/logo.png" alt="App Logo" class="ed-logo-xs" />
-                                <span class="ed-pill" id="transfer-status-badge">Transferring</span>
-                                <span class="transfer-filename" id="transfer-filename">HardwareSecurityGateway-v1.0.0.exe</span>
+                <form id="login-form" class="cyber-auth-form" autocomplete="on">
+                    <!-- Email / Operator ID Field -->
+                    <div class="cyber-input-group">
+                        <label for="login-email" class="cyber-label">
+                            <span class="label-tag">OPERATOR IDENTIFIER</span>
+                            <span class="label-status" id="email-status-label">AWAITING CREDENTIAL</span>
+                        </label>
+                        <div class="input-line-wrapper">
+                            <span class="terminal-prefix">&gt;</span>
+                            <input 
+                                type="email" 
+                                id="login-email" 
+                                class="cyber-input" 
+                                placeholder="operator@gateway.sec" 
+                                required 
+                                spellcheck="false"
+                            />
+                            <div id="email-valid-icon" class="cyber-valid-badge hidden" title="Identity Verified">
+                                <span class="badge-icon">✓ VERIFIED</span>
                             </div>
-                            <span class="transfer-pct" id="transfer-pct">0%</span>
                         </div>
-                        <div class="transfer-bar-track">
-                            <div class="transfer-bar-fill" id="transfer-bar-fill"></div>
+                        <div class="cyber-glow-bar"></div>
+                    </div>
+
+                    <!-- Password / Access Token Field -->
+                    <div class="cyber-input-group">
+                        <label for="login-password" class="cyber-label">
+                            <span class="label-tag">CLEARANCE SECURITY TOKEN</span>
+                            <span class="label-status">ENCRYPTED</span>
+                        </label>
+                        <div class="input-line-wrapper">
+                            <span class="terminal-prefix">&gt;</span>
+                            <input 
+                                type="password" 
+                                id="login-password" 
+                                class="cyber-input" 
+                                placeholder="••••••••••••" 
+                                required 
+                            />
+                            <button type="button" id="btn-toggle-password" class="cyber-eye-btn" title="Toggle token visibility" aria-label="Toggle token visibility">
+                                <svg id="eye-icon" viewBox="0 0 24 24" class="svg-eye" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
                         </div>
-                        <div class="transfer-foot">
-                            <span id="transfer-stats">0.00 MB / 0.00 MB • 0.00 MB/s</span>
-                            <button type="button" id="btn-cancel-download" class="btn-cancel-dl">Cancel</button>
-                        </div>
+                        <div class="cyber-glow-bar active-glow"></div>
                     </div>
 
-                    <div class="ed-path-bar">
-                        <strong>Home</strong> / releases / <strong>v1.0.0</strong>
+                    <!-- Action Button: Cyber Laser Pill -->
+                    <div class="cyber-btn-wrap">
+                        <button type="submit" id="btn-login-submit" class="btn-cyber-laser">
+                            <span class="btn-text">INITIALIZE GATEWAY ACCESS</span>
+                            <span class="btn-spinner hidden"></span>
+                            <span class="laser-shine"></span>
+                        </button>
                     </div>
 
-                    <table class="ed-table">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Modified</th>
-                                <th>Size</th>
-                                <th>Type</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <a href="downloads/HardwareSecurityGateway-v1.0.0.exe"
-                                       download="HardwareSecurityGateway-v1.0.0.exe"
-                                       class="ed-file-link"
-                                       data-download-label="HardwareSecurityGateway-v1.0.0.exe">
-                                        <img src="assets/logo.png" alt="" class="ed-logo-xs" />
-                                        <span>HardwareSecurityGateway-v1.0.0.exe</span>
-                                    </a>
-                                </td>
-                                <td>2026-12-10</td>
-                                <td>21.58 MB</td>
-                                <td>Windows App (.exe)</td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <a href="downloads/HardwareSecurityGateway-v1.0.0-win64.zip"
-                                       download="HardwareSecurityGateway-v1.0.0-win64.zip"
-                                       class="ed-file-link"
-                                       data-download-label="HardwareSecurityGateway-v1.0.0-win64.zip">
-                                        <span>📦</span>
-                                        <span>HardwareSecurityGateway-v1.0.0-win64.zip</span>
-                                    </a>
-                                </td>
-                                <td>2026-12-10</td>
-                                <td>21.34 MB</td>
-                                <td>Compressed (.zip)</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    </div>
-
-                    <div id="platform-mobile-view" class="hidden">
-                        <div class="ed-cta-row">
-                            <span class="ed-btn-primary" style="opacity:0.65;cursor:not-allowed;">
-                                <span class="cta-top">Android APK — Coming Soon</span>
-                                <span class="cta-sub">HardwareSecurityGateway-v1.0.0.apk (Next Release)</span>
-                            </span>
-                        </div>
-                        <div class="ed-path-bar">
-                            <strong>Home</strong> / releases / <strong>android (upcoming)</strong>
-                        </div>
-                        <table class="ed-table">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Status</th>
-                                    <th>Size</th>
-                                    <th>Type</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>
-                                        <span class="ed-file-link" style="opacity:0.75;cursor:default;">
-                                            <img src="assets/logo.png" alt="" class="ed-logo-xs" />
-                                            <span>HardwareSecurityGateway-v1.0.0.apk</span>
-                                        </span>
-                                    </td>
-                                    <td><span class="ed-pill">Coming Soon</span></td>
-                                    <td>—</td>
-                                    <td>Android Package (.apk)</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- Summary Tab -->
-                <section id="ed-panel-summary" class="ed-tab-panel">
-                    <h2 style="font-family:var(--font-editorial);font-size:1.7rem;margin-bottom:10px;">About Hardware Security Gateway</h2>
-                    <p style="color:var(--text-muted);line-height:1.7;margin-bottom:16px;">
-                        An independent security appliance interface designed to inspect untrusted removable storage (USB drives, SD cards) before contents are exposed to a host computer. The desktop application bundles the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Inspection Console.
-                    </p>
-                    <ul style="margin-left:18px;color:var(--text-muted);line-height:1.9;">
-                        <li><strong>9-Stage Detection Pipeline:</strong> SHA-256 hashing, Magic-Byte/MIME validation, ClamAV, YARA rules, and Policy TTS scoring.</li>
-                        <li><strong>Native Desktop Window:</strong> Launches automatically in an isolated desktop window with no browser setup required.</li>
-                        <li><strong>Standard Windows Integration:</strong> Installs to <code>%LOCALAPPDATA%\Programs\HardwareSecurityGateway</code> with Desktop shortcut and Windows Settings uninstall support.</li>
-                    </ul>
-                </section>
-
-                <!-- Changelog Tab -->
-                <section id="ed-panel-changelog" class="ed-tab-panel">
-                    <div id="version-history-list"></div>
-                </section>
-
-                <!-- Checksums Tab -->
-                <section id="ed-panel-checksums" class="ed-tab-panel">
-                    <h2 style="font-family:var(--font-editorial);font-size:1.7rem;margin-bottom:12px;">SHA-256 Verification</h2>
-                    <div class="ed-info-item">
-                        <span class="ed-info-label">HardwareSecurityGateway-v1.0.0.exe (21.58 MB)</span>
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                            <span class="ed-info-val">715E1E7BB6485E8846C1E2E0FFEDF3550E5A6836979196702E502AB99CE374EA</span>
-                            <button type="button" class="btn-copy-hash" data-hash="715E1E7BB6485E8846C1E2E0FFEDF3550E5A6836979196702E502AB99CE374EA">Copy</button>
-                        </div>
-                    </div>
-                    <div class="ed-info-item">
-                        <span class="ed-info-label">HardwareSecurityGateway-v1.0.0-win64.zip (21.34 MB)</span>
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                            <span class="ed-info-val">410997D761EA0B1405C6A9450146865F689E787EBEEAF6D4F903BE904E4EBD32</span>
-                            <button type="button" class="btn-copy-hash" data-hash="410997D761EA0B1405C6A9450146865F689E787EBEEAF6D4F903BE904E4EBD32">Copy</button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Setup Tab -->
-                <section id="ed-panel-setup" class="ed-tab-panel">
-                    <h2 style="font-family:var(--font-editorial);font-size:1.7rem;margin-bottom:12px;">Installation &amp; Uninstall</h2>
-                    <div class="ed-info-item">
-                        <span class="ed-info-label">01 // Download &amp; Launch</span>
-                        <span class="ed-info-val">Download <code>HardwareSecurityGateway-v1.0.0.exe</code> and double-click to run.</span>
-                    </div>
-                    <div class="ed-info-item">
-                        <span class="ed-info-label">02 // Automatic Installation</span>
-                        <span class="ed-info-val">Installs to <code>%LOCALAPPDATA%\Programs\HardwareSecurityGateway\HardwareSecurityGateway.exe</code> and creates a Desktop shortcut on first launch.</span>
-                    </div>
-                    <div class="ed-info-item">
-                        <span class="ed-info-label">03 // Uninstall</span>
-                        <span class="ed-info-val">Open <strong>Windows Settings → Apps → Installed apps</strong> and uninstall <strong>Hardware Security Gateway</strong>.</span>
-                    </div>
-                </section>
-            </main>
-
-            <aside class="ed-sidebar-card">
-                <div class="ed-sidebar-title">Release Information</div>
-                <div class="ed-info-item">
-                    <span class="ed-info-label">Latest Version</span>
-                    <span class="ed-info-val" id="side-version" style="color:var(--accent-rose);font-weight:600;">v1.0.0 (Stable)</span>
-                </div>
-                <div class="ed-info-item">
-                    <span class="ed-info-label">Target OS</span>
-                    <span class="ed-info-val" id="side-os">Windows 10 / 11 (64-bit)</span>
-                </div>
-                <div class="ed-info-item">
-                    <span class="ed-info-label">Release Date</span>
-                    <span class="ed-info-val" id="side-date">2026-12-10</span>
-                </div>
-            </aside>
+                    <!-- Error / Feedback Alert Banner -->
+                    <div id="login-alert" class="cyber-alert hidden"></div>
+                </form>
+            </div>
         </div>
     </div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const btnThemeToggle = document.getElementById("btn-theme-toggle");
-            let currentTheme = localStorage.getItem("gateway-editorial-theme") || "ivory";
+    <!-- Password / Token Recovery Modal -->
+    <div id="reset-modal" class="modal-backdrop hidden">
+        <div class="cyber-modal-card">
+            <div class="hud-bracket top-left"></div>
+            <div class="hud-bracket top-right"></div>
+            <div class="hud-bracket bottom-left"></div>
+            <div class="hud-bracket bottom-right"></div>
+            <div class="reset-header">
+                <h3>EMERGENCY OVERRIDE AUTHORIZATION</h3>
+                <button type="button" id="btn-close-reset-modal" class="btn-modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            <p class="reset-description">Submit verified operator identifier to generate an isolated cryptographic recovery PIN:</p>
+            <div class="cyber-input-group">
+                <div class="input-line-wrapper">
+                    <span class="terminal-prefix">&gt;</span>
+                    <input type="email" id="reset-email" class="cyber-input" placeholder="admin@gateway.sec" value="admin@gateway.sec" />
+                </div>
+                <div class="cyber-glow-bar active-glow"></div>
+            </div>
+            <div class="reset-actions">
+                <button type="button" id="btn-send-reset-pin" class="btn-cyber-laser sm">GENERATE OVERRIDE TOKEN</button>
+                <button type="button" id="btn-cancel-reset" class="btn-cyber-ghost">ABORT</button>
+            </div>
+            <div id="reset-status" class="reset-status hidden"></div>
+        </div>
+    </div>
 
-            function applyTheme(theme) {
-                currentTheme = theme;
-                localStorage.setItem("gateway-editorial-theme", theme);
-                const isNoir = theme === "noir";
-                document.body.classList.toggle("noir-mode", isNoir);
-                if (btnThemeToggle) {
-                    const label = btnThemeToggle.querySelector(".theme-text");
-                    if (label) label.textContent = isNoir ? "IVORY MODE" : "NOIR MODE";
-                }
-            }
+    <!-- Step 1: Peripheral Interfacing Matrix (Landing Page) -->
+    <div id="landing-page" class="landing-container hidden">
+        <div class="cyber-landing-card">
+            <div class="hud-bracket top-left"></div>
+            <div class="hud-bracket top-right"></div>
+            <div class="hud-bracket bottom-left"></div>
+            <div class="hud-bracket bottom-right"></div>
 
-            if (btnThemeToggle) {
-                btnThemeToggle.addEventListener("click", () => {
-                    applyTheme(currentTheme === "ivory" ? "noir" : "ivory");
-                });
-            }
-            applyTheme(currentTheme);
+            <div class="landing-header">
+                <div class="shield-logo-cyber">
+                    <img src="assets/logo.png" alt="Hardware Security Gateway Logo" class="app-logo-lg" />
+                </div>
+                <h1>PERIPHERAL INTERFACING MATRIX</h1>
+                <p>Select hardware communications protocol to bind client workstation to Gateway GUI</p>
+            </div>
 
-            document.querySelectorAll(".platform-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const plat = btn.getAttribute("data-platform");
-                    document.querySelectorAll(".platform-btn").forEach((b) => {
-                        const isTarget = b === btn;
-                        b.classList.toggle("active", isTarget);
-                        b.style.background = isTarget ? "var(--accent-noir)" : "transparent";
-                        b.style.color = isTarget ? "var(--bg-surface)" : "var(--text-main)";
-                    });
-                    const desktopView = document.getElementById("platform-desktop-view");
-                    const mobileView = document.getElementById("platform-mobile-view");
-                    const isMobile = plat === "mobile";
-                    if (desktopView) desktopView.classList.toggle("hidden", isMobile);
-                    if (mobileView) mobileView.classList.toggle("hidden", !isMobile);
-                    document.getElementById("side-version").textContent = isMobile ? "v1.0.0 (Upcoming)" : "v1.0.0 (Stable)";
-                    document.getElementById("side-os").textContent = isMobile ? "Android 10+ (APK)" : "Windows 10 / 11 (64-bit)";
-                    document.getElementById("side-date").textContent = isMobile ? "Coming Soon" : "2026-12-10";
-                });
-            });
+            <!-- Protocol Selection Matrix -->
+            <div id="interface-selection" class="selection-box">
+                <div class="section-badge">COMMUNICATIONS BUS</div>
+                <h2>SELECT HOST INTERFACE PROTOCOL</h2>
+                <p class="subtitle">Secure hardware channel connecting client console to Raspberry Pi Security Gateway:</p>
 
-            document.querySelectorAll(".ed-tab-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const target = btn.getAttribute("data-ed-tab");
-                    document.querySelectorAll(".ed-tab-btn").forEach((b) => b.classList.remove("active"));
-                    document.querySelectorAll(".ed-tab-panel").forEach((p) => p.classList.remove("active"));
-                    btn.classList.add("active");
-                    const panel = document.getElementById(`ed-panel-${target}`);
-                    if (panel) panel.classList.add("active");
-                });
-            });
+                <div class="interface-grid">
+                    <button class="cyber-interface-tile" data-type="usb">
+                        <div class="tile-corner"></div>
+                        <div class="icon">🔌</div>
+                        <h3>Wired USB Gateway</h3>
+                        <p>Type-A / Type-C OTG Direct Channel</p>
+                        <div class="tile-meta">
+                            <span class="badge-cyan">480 Mbps USB 2.0/3.0</span>
+                            <span class="latency">&lt; 1ms Jitter</span>
+                        </div>
+                    </button>
 
-            let activeController = null;
-            function formatMB(bytes) {
-                return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-            }
+                    <button class="cyber-interface-tile" data-type="wifi">
+                        <div class="tile-corner"></div>
+                        <div class="icon">📶</div>
+                        <h3>Encrypted WiFi 6</h3>
+                        <p>Isolated Gateway LAN / WPA3-SAE</p>
+                        <div class="tile-meta">
+                            <span class="badge-emerald">WPA3-Enterprise</span>
+                            <span class="latency">~ 4ms Latency</span>
+                        </div>
+                    </button>
 
-            async function startTrackedDownload(url, filename) {
-                if (activeController) activeController.abort();
-                const panel = document.getElementById("download-transfer-panel");
-                const badge = document.getElementById("transfer-status-badge");
-                const nameEl = document.getElementById("transfer-filename");
-                const pctEl = document.getElementById("transfer-pct");
-                const barEl = document.getElementById("transfer-bar-fill");
-                const statsEl = document.getElementById("transfer-stats");
-                const cancelBtn = document.getElementById("btn-cancel-download");
+                </div>
+            </div>
 
-                if (!window.location.protocol.startsWith("http") || !window.ReadableStream) {
-                    const direct = document.createElement("a");
-                    direct.href = url;
-                    direct.download = filename;
-                    document.body.appendChild(direct);
-                    direct.click();
-                    direct.remove();
-                    return;
-                }
+            <!-- Interfacing Radar Scan State -->
+            <div id="detection-radar" class="radar-box hidden">
+                <div class="cyber-radar-pulse">
+                    <div class="pulse-ring ring-1"></div>
+                    <div class="pulse-ring ring-2"></div>
+                    <div class="pulse-core">⚡</div>
+                </div>
+                <h3 id="radar-status-text">NEGOTIATING PERIPHERAL HANDSHAKE...</h3>
+                <p class="radar-sub">Establishing isolated hardware socket with Raspberry Pi security kernel (2-3s)</p>
 
-                activeController = new AbortController();
-                panel.classList.remove("hidden");
-                badge.textContent = "Transferring";
-                nameEl.textContent = filename;
-                pctEl.textContent = "0%";
-                barEl.style.width = "0%";
-                statsEl.textContent = "Initializing download...";
-                cancelBtn.classList.remove("hidden");
-                cancelBtn.onclick = () => { if (activeController) activeController.abort(); };
+                <!-- Discovered Hardware Gateway Pod -->
+                <div id="discovered-device" class="discovered-card hidden">
+                    <div class="discovered-icon" id="device-icon">⚡</div>
+                    <div class="discovered-info">
+                        <h4 id="device-name">HARDWARE SECURITY GATEWAY APPLIANCE</h4>
+                        <p id="device-details">Channel: Active | Udev Listener: Armed | Policy Engine: Ready</p>
+                    </div>
+                    <button id="btn-open-dashboard" class="btn-cyber-laser">MOUNT GATEWAY DASHBOARD 🚀</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                const startedAt = performance.now();
-                try {
-                    const response = await fetch(url, { signal: activeController.signal });
-                    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
-                    const totalBytes = parseInt(response.headers.get("Content-Length") || "0", 10);
-                    const reader = response.body.getReader();
-                    const chunks = [];
-                    let received = 0;
+    <!-- Step 2: Main Dashboard View -->
+    <div id="dashboard-app" class="app-container hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="assets/logo.png" alt="Hardware Security Gateway Logo" class="app-logo-sm" />
+                <div class="brand-text">
+                    <h2>GATEWAY DEFENSE</h2>
+                    <span class="brand-tag">SECURE APPLIANCE</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="#overview" class="nav-link active" data-tab="overview">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">TELEMETRY OVERVIEW</span>
+                </a>
+                <a href="#active-scan" class="nav-link" data-tab="active-scan">
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-text">ACTIVE SCAN PIPELINE</span>
+                </a>
+                <a href="#results" class="nav-link" data-tab="results">
+                    <span class="nav-icon">📄</span>
+                    <span class="nav-text">INSPECTION RECORDS</span>
+                </a>
+                <a href="#quarantine" class="nav-link" data-tab="quarantine">
+                    <span class="nav-icon">☣️</span>
+                    <span class="nav-text">QUARANTINE VAULT</span>
+                </a>
+                <a href="#audit" class="nav-link" data-tab="audit">
+                    <span class="nav-icon">📜</span>
+                    <span class="nav-text">WAL AUDIT LOGS</span>
+                </a>
+                <a href="#settings" class="nav-link" data-tab="settings" style="display:none;">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">KERNEL PARAMETERS</span>
+                </a>
+            </nav>
 
-                    while (true) {
-                        const { done, value } = await reader.read();
-                        if (done) break;
-                        chunks.push(value);
-                        received += value.byteLength;
-                        const elapsedSec = Math.max((performance.now() - startedAt) / 1000, 0.05);
-                        const speedMBps = (received / (1024 * 1024)) / elapsedSec;
-                        if (totalBytes > 0) {
-                            const pct = Math.min(100, Math.round((received / totalBytes) * 100));
-                            pctEl.textContent = `${pct}%`;
-                            barEl.style.width = `${pct}%`;
-                            statsEl.textContent = `${formatMB(received)} / ${formatMB(totalBytes)} • ${speedMBps.toFixed(2)} MB/s`;
-                        } else {
-                            pctEl.textContent = formatMB(received);
-                            barEl.style.width = "65%";
-                            statsEl.textContent = `${formatMB(received)} received • ${speedMBps.toFixed(2)} MB/s`;
-                        }
-                    }
+            <div class="system-status">
+                <span class="status-beacon online"></span>
+                <span>SYSTEM: <strong>ARMED // ONLINE</strong></span>
+            </div>
 
-                    const blob = new Blob(chunks, { type: "application/octet-stream" });
-                    const blobUrl = URL.createObjectURL(blob);
-                    const saveLink = document.createElement("a");
-                    saveLink.href = blobUrl;
-                    saveLink.download = filename;
-                    document.body.appendChild(saveLink);
-                    saveLink.click();
-                    saveLink.remove();
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+            <!-- Operator Session Card -->
+            <div class="user-session-card">
+                <div class="user-avatar-circle">🛡️</div>
+                <div class="user-meta">
+                    <span class="user-email-label" id="sidebar-user-email">admin@gateway.sec</span>
+                    <span class="user-role-label">CLEARANCE: L4 OPERATOR</span>
+                </div>
+                <button type="button" id="btn-sidebar-logout" class="btn-icon-logout" title="Lock Console & Sign Out">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </aside>
 
-                    pctEl.textContent = "100%";
-                    barEl.style.width = "100%";
-                    badge.textContent = "Complete";
-                    cancelBtn.classList.add("hidden");
-                    statsEl.textContent = `${formatMB(received)} downloaded • Ready to launch`;
-                } catch (err) {
-                    if (err && err.name === "AbortError") {
-                        badge.textContent = "Cancelled";
-                        statsEl.textContent = "Download cancelled.";
-                        cancelBtn.classList.add("hidden");
-                    } else {
-                        badge.textContent = "Direct";
-                        statsEl.textContent = "Opening browser download...";
-                        cancelBtn.classList.add("hidden");
-                        const fallbackLink = document.createElement("a");
-                        fallbackLink.href = url;
-                        fallbackLink.download = filename;
-                        document.body.appendChild(fallbackLink);
-                        fallbackLink.click();
-                        fallbackLink.remove();
-                    }
-                } finally {
-                    activeController = null;
-                }
-            }
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <header class="top-bar">
+                <div>
+                    <h1 id="page-title">TELEMETRY OVERVIEW</h1>
+                </div>
+                <div class="top-bar-actions">
+                    <button id="btn-theme-toggle" class="btn-cyber-ghost btn-theme-toggle" title="Toggle Light / Dark Mode">
+                        <span class="theme-icon">☀️</span>
+                        <span class="theme-text">LIGHT</span>
+                    </button>
+                    <button id="btn-switch-device" class="btn-cyber-ghost">SWITCH LINK</button>
+                    <button id="btn-admin-logout" class="btn-cyber-ghost btn-admin-logout" title="Lock Console & Sign Out">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        <span>ADMIN LOGOUT</span>
+                    </button>
+                </div>
+            </header>
 
-            document.querySelectorAll("[data-download-label]").forEach((link) => {
-                link.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    startTrackedDownload(link.getAttribute("href"), link.getAttribute("data-download-label"));
-                });
-            });
+            <!-- Overview Section -->
+            <section id="tab-overview" class="tab-content active">
+                <div class="metrics-grid">
+                    <div class="cyber-metric-pod metric-sessions">
+                        <div class="pod-bracket-tl"></div>
+                        <div class="metric-header">
+                            <span class="metric-icon-wrap cyan">📁</span>
+                            <span class="metric-badge cyan">AUDITED</span>
+                        </div>
+                        <h3>MEDIA SESSIONS</h3>
+                        <p class="metric-value" id="metric-sessions">0</p>
+                        <span class="metric-sub">Hot-plug storage devices audited</span>
+                    </div>
 
-            document.querySelectorAll(".btn-copy-hash").forEach((btn) => {
-                btn.addEventListener("click", async () => {
-                    try {
-                        await navigator.clipboard.writeText(btn.getAttribute("data-hash"));
-                        const orig = btn.textContent;
-                        btn.textContent = "Copied";
-                        setTimeout(() => { btn.textContent = orig; }, 1400);
-                    } catch (_) {}
-                });
-            });
+                    <div class="cyber-metric-pod metric-files">
+                        <div class="pod-bracket-tl"></div>
+                        <div class="metric-header">
+                            <span class="metric-icon-wrap emerald">🛡️</span>
+                            <span class="metric-badge emerald">VERIFIED SAFE</span>
+                        </div>
+                        <h3>INSPECTED OBJECTS</h3>
+                        <p class="metric-value" id="metric-files">0</p>
+                        <span class="metric-sub">Processed via 9-stage heuristics</span>
+                    </div>
 
-            fetch("downloads/releases.json")
-                .then((r) => (r.ok ? r.json() : Promise.reject()))
-                .then((data) => {
-                    const list = document.getElementById("version-history-list");
-                    if (!list) return;
-                    list.innerHTML = (data.releases || []).map((rel) => {
-                        const items = (rel.changelog || []).map((c) => `<li>${c}</li>`).join("");
-                        return `
-                            <div class="ed-info-item" style="padding:16px 0;">
-                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-                                    <strong style="font-family:var(--font-editorial);font-size:1.35rem;">${rel.tag} (${rel.channel})</strong>
-                                    <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-soft);">Released: ${rel.release_date}</span>
-                                </div>
-                                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:10px;">${rel.summary}</p>
-                                <ul style="margin-left:18px;color:var(--text-muted);font-size:0.86rem;line-height:1.7;">${items}</ul>
+                    <div class="cyber-metric-pod metric-quarantine">
+                        <div class="pod-bracket-tl"></div>
+                        <div class="metric-header">
+                            <span class="metric-icon-wrap amber">☣️</span>
+                            <span class="metric-badge amber">ISOLATED</span>
+                        </div>
+                        <h3>QUARANTINE VAULT</h3>
+                        <p class="metric-value" id="metric-quarantine">0</p>
+                        <span class="metric-sub">Stored safely on isolated SSD</span>
+                    </div>
+
+                    <div class="cyber-metric-pod metric-blocked">
+                        <div class="pod-bracket-tl"></div>
+                        <div class="metric-header">
+                            <span class="metric-icon-wrap crimson">🚫</span>
+                            <span class="metric-badge crimson">THREATS KILLED</span>
+                        </div>
+                        <h3>NEUTRALIZED THREATS</h3>
+                        <p class="metric-value" id="metric-blocked">0</p>
+                        <span class="metric-sub">Signature & heuristic detections</span>
+                    </div>
+                </div>
+
+                <!-- Two Column Dashboard Grid -->
+                <div class="overview-grid">
+                    <!-- Live Security Terminal Console -->
+                    <div class="cyber-card overview-log-card">
+                        <div class="card-title-bar">
+                            <div class="title-with-beacon">
+                                <span class="pulse-indicator-live">LIVE TELEMETRY</span>
+                                <h2>SECURITY KERNEL AUDIT STREAM</h2>
                             </div>
-                        `;
-                    }).join("");
-                })
-                .catch(() => {});
-        });
-    </script>
+                            <span class="stream-channel">CHANNEL: /dev/kmsg [UDEV-MON]</span>
+                        </div>
+                        <div class="event-log" id="event-log">
+                            <div class="log-entry info">[SYSTEM] Hardware Gateway initialized. Monitoring udev netlink socket...</div>
+                        </div>
+                    </div>
+
+                    <!-- Hardware Appliance Defense Health -->
+                    <div class="cyber-card overview-status-card">
+                        <div class="card-title-bar">
+                            <h2>APPLIANCE DEFENSE MATRIX</h2>
+                            <span class="badge-emerald-sm">SYS-INTEGRITY: 100%</span>
+                        </div>
+                        <p class="text-sub">Physical isolation parameters & hardware runtime health</p>
+                        <div class="health-indicators">
+                            <div class="health-item">
+                                <div class="health-icon">🔒</div>
+                                <div class="health-info">
+                                    <strong>Read-Only Kernel Mount Lock</strong>
+                                    <span>Mount flags: <code>ro,nosuid,nodev,noexec</code></span>
+                                </div>
+                                <span class="badge-status allow">ENFORCED</span>
+                            </div>
+                            <div class="health-item">
+                                <div class="health-icon">⚡</div>
+                                <div class="health-info">
+                                    <strong>OverlayFS RAM tmpfs Sandbox</strong>
+                                    <span>Volatile non-persistent workspace (/mnt/overlay_tmp)</span>
+                                </div>
+                                <span class="badge-status allow">ACTIVE</span>
+                            </div>
+                            <div class="health-item">
+                                <div class="health-icon">🦀</div>
+                                <div class="health-info">
+                                    <strong>Rust Scanner Core Engine</strong>
+                                    <span>Native SHA-256 caching & Magic-byte parser</span>
+                                </div>
+                                <span class="badge-status allow">LOADED</span>
+                            </div>
+                            <div class="health-item">
+                                <div class="health-icon">💾</div>
+                                <div class="health-info">
+                                    <strong>Isolated SSD Quarantine Vault</strong>
+                                    <span>Physically independent storage (/mnt/quarantine)</span>
+                                </div>
+                                <span class="badge-status allow">SECURED</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Active Scan Section -->
+            <section id="tab-active-scan" class="tab-content">
+                <div class="cyber-card full-width">
+                    <div class="card-title-bar">
+                        <div class="scan-header-left">
+                            <h2>REAL-TIME 9-STAGE INSPECTION PIPELINE</h2>
+                            <span class="pipeline-channel">INSPECTION WORKSPACE: /mnt/overlay_tmp/session_9041</span>
+                        </div>
+                        <span id="scan-badge" class="scan-state-badge idle">STATUS: IDLE</span>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="scan-progress-bar" style="width: 0%;">
+                            <span class="progress-laser-glow"></span>
+                        </div>
+                    </div>
+                    <p id="scan-status-text">Idle - Awaiting removable media insertion</p>
+
+                    <!-- Interactive 9-Stage Circuit Stepper -->
+                    <div class="pipeline-stepper-title">
+                        <h3>TACTICAL PIPELINE EXECUTION CIRCUIT</h3>
+                        <p class="text-sub">Real-time state tracking across all 9 hardware inspection phases</p>
+                    </div>
+
+                    <div class="pipeline-stepper" id="pipeline-stepper">
+                        <div class="stage-node active" id="stage-node-1" data-stage="1">
+                            <div class="node-circle">01</div>
+                            <div class="node-label">UDEV DETECT</div>
+                        </div>
+                        <div class="stage-connector" id="connector-1"></div>
+
+                        <div class="stage-node" id="stage-node-2" data-stage="2">
+                            <div class="node-circle">02</div>
+                            <div class="node-label">RO MOUNT</div>
+                        </div>
+                        <div class="stage-connector" id="connector-2"></div>
+
+                        <div class="stage-node" id="stage-node-3" data-stage="3">
+                            <div class="node-circle">03</div>
+                            <div class="node-label">QUOTA CHECK</div>
+                        </div>
+                        <div class="stage-connector" id="connector-3"></div>
+
+                        <div class="stage-node" id="stage-node-4" data-stage="4">
+                            <div class="node-circle">04</div>
+                            <div class="node-label">RUST SHA256</div>
+                        </div>
+                        <div class="stage-connector" id="connector-4"></div>
+
+                        <div class="stage-node" id="stage-node-5" data-stage="5">
+                            <div class="node-circle">05</div>
+                            <div class="node-label">MAGIC MIME</div>
+                        </div>
+                        <div class="stage-connector" id="connector-5"></div>
+
+                        <div class="stage-node" id="stage-node-6" data-stage="6">
+                            <div class="node-circle">06</div>
+                            <div class="node-label">CLAMAV SCAN</div>
+                        </div>
+                        <div class="stage-connector" id="connector-6"></div>
+
+                        <div class="stage-node" id="stage-node-7" data-stage="7">
+                            <div class="node-circle">07</div>
+                            <div class="node-label">YARA RULES</div>
+                        </div>
+                        <div class="stage-connector" id="connector-7"></div>
+
+                        <div class="stage-node" id="stage-node-8" data-stage="8">
+                            <div class="node-circle">08</div>
+                            <div class="node-label">POLICY TTS</div>
+                        </div>
+                        <div class="stage-connector" id="connector-8"></div>
+
+                        <div class="stage-node" id="stage-node-9" data-stage="9">
+                            <div class="node-circle">09</div>
+                            <div class="node-label">WAL AUDIT</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- File Results Section -->
+            <section id="tab-results" class="tab-content">
+                <div class="cyber-card full-width">
+                    <div class="card-title-bar">
+                        <h2>FILE INSPECTION & VERIFICATION RECORDS</h2>
+                        <span class="badge-cyan">PIPELINE AUDIT DISK: LIVE</span>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>FILE OBJECT PATH</th>
+                                <th>SIZE</th>
+                                <th>SHA-256 HASH IDENTIFIER</th>
+                                <th>VALIDATED MIME TYPE</th>
+                                <th>TTS SCORE</th>
+                                <th>POLICY DECISION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-table-body">
+                            <tr>
+                                <td colspan="6" class="text-center">No scan records available. Insert removable media or trigger "Execute 9-Stage Scan".</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Quarantine Vault Section -->
+            <section id="tab-quarantine" class="tab-content">
+                <div class="cyber-card full-width">
+                    <div class="card-title-bar">
+                        <h2>☣️ ISOLATED QUARANTINE VAULT</h2>
+                        <span class="badge-amber">STORAGE: /mnt/quarantine [ISOLATED SSD]</span>
+                    </div>
+                    <p class="text-sub">Malicious artifacts and policy violations are physically isolated in a sandbox repository.</p>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>MALICIOUS ARTIFACT</th>
+                                <th>DETECTION SIGNATURE / REASON</th>
+                                <th>TTS THREAT SCORE</th>
+                                <th>ISOLATED ENCLAVE PATH</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quarantine-table-body">
+                            <tr>
+                                <td colspan="4" class="text-center">Quarantine vault is currently clean. No active threats isolated.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Audit History Section -->
+            <section id="tab-audit" class="tab-content">
+                <div class="cyber-card full-width">
+                    <div class="card-title-bar">
+                        <h2>SQLITE WAL AUDIT LOG HISTORY</h2>
+                        <span class="badge-cyan">INTEGRITY: CRYPTO-SEALED</span>
+                    </div>
+                    <div class="audit-list" id="audit-list">
+                        <div class="audit-item">
+                            <span class="badge info">INIT</span>
+                            <span>[SYSTEM STARTUP] SQLite WAL Audit Ledger Mounted at /var/log/gateway_audit.db</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section (hidden) -->
+            <section id="tab-settings" class="tab-content" style="display:none;">
+                <div class="cyber-card full-width">
+                    <div class="card-title-bar">
+                        <h2>⚙️ HARDWARE SECURITY GATEWAY ARCHITECTURE</h2>
+                        <span class="badge-emerald-sm">STATUS: HARDENED</span>
+                    </div>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label>HARDWARE PLATFORM</label>
+                            <span class="status-active">Raspberry Pi 5 (BCM2712 / Cortex-A76)</span>
+                        </div>
+                        <div class="setting-item">
+                            <label>MEDIA MOUNT PROTECTION</label>
+                            <span class="status-active">Read-Only (ro,nosuid,nodev,noexec)</span>
+                        </div>
+                        <div class="setting-item">
+                            <label>ISOLATION WORKSPACE</label>
+                            <span class="status-active">OverlayFS + RAM tmpfs (/mnt/overlay_tmp)</span>
+                        </div>
+                        <div class="setting-item">
+                            <label>HASHING & STRUCTURE ENGINE</label>
+                            <span class="status-active">Native Rust Core + SHA-256</span>
+                        </div>
+                        <div class="setting-item">
+                            <label>HEURISTIC SIGNATURES</label>
+                            <span class="status-active">ClamAV Daemon + Custom YARA Rule Base</span>
+                        </div>
+                        <div class="setting-item">
+                            <label>AUDIT PERSISTENCE</label>
+                            <span class="status-active">SQLite (WAL Mode) with fsync()</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
 </body>
 </html>
