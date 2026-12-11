@@ -540,7 +540,10 @@
                 </div>
             </div>
             <div class="ed-topbar-right">
-                <span class="ed-pill">Windows x64 Release</span>
+                <div class="ed-platform-switch" role="group" aria-label="Platform Switcher" style="display:inline-flex;border:var(--border-hairline);background:var(--bg-subtle);">
+                    <button type="button" class="ed-btn-ghost platform-btn active" data-platform="desktop" style="border:none;background:var(--accent-noir);color:var(--bg-surface);">Desktop</button>
+                    <button type="button" class="ed-btn-ghost platform-btn" data-platform="mobile" style="border:none;">Mobile</button>
+                </div>
                 <button id="btn-theme-toggle" class="ed-btn-ghost" title="Switch Ivory / Noir Theme">
                     <span class="theme-text">NOIR MODE</span>
                 </button>
@@ -572,7 +575,8 @@
 
                 <!-- Files Tab -->
                 <section id="ed-panel-files" class="ed-tab-panel active">
-                    <div class="ed-cta-row">
+                    <div id="platform-desktop-view">
+                    <div class="sf-cta-row" style="display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
                         <a href="downloads/HardwareSecurityGateway-v1.0.0.exe"
                            download="HardwareSecurityGateway-v1.0.0.exe"
                            class="ed-btn-primary"
@@ -650,6 +654,42 @@
                             </tr>
                         </tbody>
                     </table>
+                    </div>
+
+                    <div id="platform-mobile-view" class="hidden">
+                        <div class="ed-cta-row">
+                            <span class="ed-btn-primary" style="opacity:0.65;cursor:not-allowed;">
+                                <span class="cta-top">Android APK — Coming Soon</span>
+                                <span class="cta-sub">HardwareSecurityGateway-v1.0.0.apk (Next Release)</span>
+                            </span>
+                        </div>
+                        <div class="ed-path-bar">
+                            <strong>Home</strong> / releases / <strong>android (upcoming)</strong>
+                        </div>
+                        <table class="ed-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Size</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <span class="ed-file-link" style="opacity:0.75;cursor:default;">
+                                            <img src="assets/logo.png" alt="" class="ed-logo-xs" />
+                                            <span>HardwareSecurityGateway-v1.0.0.apk</span>
+                                        </span>
+                                    </td>
+                                    <td><span class="ed-pill">Coming Soon</span></td>
+                                    <td>—</td>
+                                    <td>Android Package (.apk)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
 
                 <!-- Summary Tab -->
@@ -711,23 +751,23 @@
                 <div class="ed-sidebar-title">Release Information</div>
                 <div class="ed-info-item">
                     <span class="ed-info-label">Latest Version</span>
-                    <span class="ed-info-val" style="color:var(--accent-rose);font-weight:600;">v1.0.0 (Stable)</span>
+                    <span class="ed-info-val" id="side-version" style="color:var(--accent-rose);font-weight:600;">v1.0.0 (Stable)</span>
                 </div>
                 <div class="ed-info-item">
                     <span class="ed-info-label">Target OS</span>
-                    <span class="ed-info-val">Windows 10 / 11 (64-bit)</span>
+                    <span class="ed-info-val" id="side-os">Windows 10 / 11 (64-bit)</span>
                 </div>
                 <div class="ed-info-item">
                     <span class="ed-info-label">Release Date</span>
-                    <span class="ed-info-val">2026-12-10</span>
+                    <span class="ed-info-val" id="side-date">2026-12-10</span>
                 </div>
                 <div class="ed-info-item">
                     <span class="ed-info-label">Install Directory</span>
-                    <span class="ed-info-val">%LOCALAPPDATA%\Programs\HardwareSecurityGateway</span>
+                    <span class="ed-info-val" id="side-install">%LOCALAPPDATA%\Programs\HardwareSecurityGateway</span>
                 </div>
                 <div class="ed-info-item">
                     <span class="ed-info-label">Audit Database</span>
-                    <span class="ed-info-val">%LOCALAPPDATA%\HardwareSecurityGateway\gateway_audit.db</span>
+                    <span class="ed-info-val" id="side-db">%LOCALAPPDATA%\HardwareSecurityGateway\gateway_audit.db</span>
                 </div>
             </aside>
         </div>
@@ -755,6 +795,28 @@
                 });
             }
             applyTheme(currentTheme);
+
+            document.querySelectorAll(".platform-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const plat = btn.getAttribute("data-platform");
+                    document.querySelectorAll(".platform-btn").forEach((b) => {
+                        const isTarget = b === btn;
+                        b.classList.toggle("active", isTarget);
+                        b.style.background = isTarget ? "var(--accent-noir)" : "transparent";
+                        b.style.color = isTarget ? "var(--bg-surface)" : "var(--text-main)";
+                    });
+                    const desktopView = document.getElementById("platform-desktop-view");
+                    const mobileView = document.getElementById("platform-mobile-view");
+                    const isMobile = plat === "mobile";
+                    if (desktopView) desktopView.classList.toggle("hidden", isMobile);
+                    if (mobileView) mobileView.classList.toggle("hidden", !isMobile);
+                    document.getElementById("side-version").textContent = isMobile ? "v1.0.0 (Upcoming)" : "v1.0.0 (Stable)";
+                    document.getElementById("side-os").textContent = isMobile ? "Android 10+ (APK)" : "Windows 10 / 11 (64-bit)";
+                    document.getElementById("side-date").textContent = isMobile ? "Coming Soon" : "2026-12-10";
+                    document.getElementById("side-install").textContent = isMobile ? "Android Package Installer" : "%LOCALAPPDATA%\\Programs\\HardwareSecurityGateway";
+                    document.getElementById("side-db").textContent = isMobile ? "App Internal Storage" : "%LOCALAPPDATA%\\HardwareSecurityGateway\\gateway_audit.db";
+                });
+            });
 
             document.querySelectorAll(".ed-tab-btn").forEach((btn) => {
                 btn.addEventListener("click", () => {
