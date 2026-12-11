@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardware Security Gateway | Releases &amp; Downloads</title>
+    <title>Hardware Security Gateway | Official App Download</title>
     <link rel="icon" type="image/png" href="assets/logo.png">
     <link rel="shortcut icon" href="assets/favicon.ico">
     <link rel="stylesheet" href="css/styles.css">
@@ -62,10 +62,6 @@
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
-        }
-
-        .releases-nav-actions a {
-            text-decoration: none;
         }
 
         .hero-release-card {
@@ -464,16 +460,16 @@
             <div class="releases-brand">
                 <img src="assets/logo.png" alt="Hardware Security Gateway Logo" class="app-logo-sm" />
                 <div>
-                    <div class="releases-brand-title">GATEWAY DEFENSE // RELEASE PORTAL</div>
-                    <div class="releases-brand-sub">STANDALONE DESKTOP DISTRIBUTION &amp; VERSION ARCHIVE</div>
+                    <div class="releases-brand-title">GATEWAY DEFENSE // DOWNLOAD PORTAL</div>
+                    <div class="releases-brand-sub">OFFICIAL DESKTOP APPLICATION &amp; VERSION ARCHIVE</div>
                 </div>
             </div>
             <div class="releases-nav-actions">
+                <span class="badge-emerald-sm">DESKTOP-ONLY APP DISTRIBUTION</span>
                 <button id="btn-theme-toggle" class="btn-cyber-ghost btn-theme-toggle" title="Toggle Light / Dark Mode">
                     <span class="theme-icon">☀️</span>
                     <span class="theme-text">LIGHT</span>
                 </button>
-                <a href="index.html" class="btn-cyber-ghost">← LAUNCH WEB CONSOLE</a>
             </div>
         </header>
 
@@ -494,7 +490,7 @@
                         </div>
                         <h1 class="hero-release-title" id="hero-title">Hardware Security Gateway v1.0.0</h1>
                         <p class="hero-release-desc" id="hero-summary">
-                            Initial standalone desktop release bundling the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Cyber Defense HUD dashboard.
+                            Initial standalone desktop release bundling the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Cyber Defense HUD desktop console.
                         </p>
                     </div>
                 </div>
@@ -511,7 +507,7 @@
                 </div>
                 <div class="release-meta-pod">
                     <span class="release-meta-label">EXECUTABLE SIZE</span>
-                    <span class="release-meta-val" id="meta-exe-size">21.59 MB</span>
+                    <span class="release-meta-val" id="meta-exe-size">21.58 MB</span>
                 </div>
                 <div class="release-meta-pod">
                     <span class="release-meta-label">ARCHIVE (.ZIP) SIZE</span>
@@ -555,12 +551,12 @@
 
             <div class="checksum-box" id="hero-checksums">
                 <div class="checksum-row">
-                    <span><strong>EXE SHA-256:</strong> <span class="checksum-hash">58BE6E8B631DDE2C43E210FE192E585956A6324FAB819A104E74D77390D04136</span></span>
-                    <button type="button" class="btn-copy-hash" data-hash="58BE6E8B631DDE2C43E210FE192E585956A6324FAB819A104E74D77390D04136">COPY</button>
+                    <span><strong>EXE SHA-256:</strong> <span class="checksum-hash">7EBC283FC74C3B2E4EC85BBC43707D4562B11CED779B5804B008B14E60F201D2</span></span>
+                    <button type="button" class="btn-copy-hash" data-hash="7EBC283FC74C3B2E4EC85BBC43707D4562B11CED779B5804B008B14E60F201D2">COPY</button>
                 </div>
                 <div class="checksum-row">
-                    <span><strong>ZIP SHA-256:</strong> <span class="checksum-hash">5FDA4964F773BDCF3994782167160394A26781E1315E59148F143F611D3E5DEF</span></span>
-                    <button type="button" class="btn-copy-hash" data-hash="5FDA4964F773BDCF3994782167160394A26781E1315E59148F143F611D3E5DEF">COPY</button>
+                    <span><strong>ZIP SHA-256:</strong> <span class="checksum-hash">B59FDB072D7323A1C5C0AB51C10E72A2AC23580319C14C6F787A78153DD81D4C</span></span>
+                    <button type="button" class="btn-copy-hash" data-hash="B59FDB072D7323A1C5C0AB51C10E72A2AC23580319C14C6F787A78153DD81D4C">COPY</button>
                 </div>
             </div>
         </section>
@@ -577,29 +573,29 @@
 
             <aside class="cyber-card">
                 <div class="card-title-bar">
-                    <h2>DEPLOYMENT &amp; SETUP GUIDE</h2>
-                    <span class="badge-emerald-sm">PORTABLE APP</span>
+                    <h2>INSTALLATION &amp; LAUNCH GUIDE</h2>
+                    <span class="badge-emerald-sm">DESKTOP APP</span>
                 </div>
                 <div class="install-steps">
                     <div class="install-step">
                         <div class="step-num">01</div>
                         <div class="step-body">
-                            <strong>Download Build Package</strong>
-                            <span>Select the standalone <code>.exe</code> (or compressed <code>.zip</code>). Your browser displays the built-in download progress bar automatically.</span>
+                            <strong>Download Desktop Package</strong>
+                            <span>Click <code>DOWNLOAD APP (.EXE)</code> or <code>.ZIP</code> above and track live transfer progress directly on this page.</span>
                         </div>
                     </div>
                     <div class="install-step">
                         <div class="step-num">02</div>
                         <div class="step-body">
-                            <strong>Launch Desktop Console</strong>
-                            <span>Double-click <code>HardwareSecurityGateway-v1.0.0.exe</code>. If Windows SmartScreen prompts on an unsigned build, select <em>More info &rarr; Run anyway</em>.</span>
+                            <strong>Run Standalone Application</strong>
+                            <span>Open <code>HardwareSecurityGateway-v1.0.0.exe</code>. If Windows SmartScreen prompts on an unsigned build, choose <em>More info &rarr; Run anyway</em>.</span>
                         </div>
                     </div>
                     <div class="install-step">
                         <div class="step-num">03</div>
                         <div class="step-body">
-                            <strong>Automatic Local Runtime</strong>
-                            <span>The embedded FastAPI server boots automatically and opens the Cyber Defense HUD window. Audit logs persist in <code>%LOCALAPPDATA%\HardwareSecurityGateway</code>.</span>
+                            <strong>Access Full Security Console</strong>
+                            <span>The native desktop window launches automatically with the Operator Login, Peripheral Matrix, and 9-Stage Inspection Dashboard.</span>
                         </div>
                     </div>
                 </div>
@@ -642,10 +638,11 @@
                         channel: "STABLE",
                         release_date: "2026-12-10",
                         platform: "Windows 10 / 11 (x64)",
-                        summary: "Initial standalone desktop release bundling the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Cyber Defense HUD dashboard.",
+                        summary: "Initial standalone desktop release bundling the FastAPI + WebSocket backend, SQLite WAL audit database, YARA rule base, and 9-Stage Cyber Defense HUD desktop console.",
                         changelog: [
-                            "Packaged complete backend + Cyber Defense HUD dashboard into a single-file Windows desktop executable (.exe)",
-                            "Added native desktop window launcher via Edge WebView2 with automatic port selection and browser fallback",
+                            "Packaged complete backend + Cyber Defense HUD desktop console into a single-file Windows executable (.exe)",
+                            "Embedded custom Hardware Security Gateway app icon across File Explorer, Desktop, Taskbar, and app window",
+                            "Added native desktop window launcher via Edge WebView2 with automatic port selection",
                             "Configured isolated user data storage in %LOCALAPPDATA%\\HardwareSecurityGateway for SQLite WAL audit logs and quarantine",
                             "Included compressed .zip archive for quick distribution and checksum verification"
                         ],
@@ -655,8 +652,8 @@
                                 type: "exe",
                                 filename: "HardwareSecurityGateway-v1.0.0.exe",
                                 url: "downloads/HardwareSecurityGateway-v1.0.0.exe",
-                                size: "21.59 MB",
-                                sha256: "58BE6E8B631DDE2C43E210FE192E585956A6324FAB819A104E74D77390D04136"
+                                size: "21.58 MB",
+                                sha256: "7EBC283FC74C3B2E4EC85BBC43707D4562B11CED779B5804B008B14E60F201D2"
                             },
                             {
                                 label: "Compressed Archive (.zip)",
@@ -664,7 +661,7 @@
                                 filename: "HardwareSecurityGateway-v1.0.0-win64.zip",
                                 url: "downloads/HardwareSecurityGateway-v1.0.0-win64.zip",
                                 size: "21.35 MB",
-                                sha256: "5FDA4964F773BDCF3994782167160394A26781E1315E59148F143F611D3E5DEF"
+                                sha256: "B59FDB072D7323A1C5C0AB51C10E72A2AC23580319C14C6F787A78153DD81D4C"
                             }
                         ]
                     }
@@ -844,8 +841,7 @@
                     listEl.innerHTML = releases.map((rel, idx) => {
                         const items = (rel.changelog || []).map((c) => `<li>${escapeHtml(c)}</li>`).join("");
                         const links = (rel.artifacts || []).map((art) => {
-                            const cls = art.type === "exe" ? "btn-cyber-ghost" : "btn-cyber-ghost";
-                            return `<a href="${escapeHtml(art.url)}" download="${escapeHtml(art.filename)}" class="${cls}" data-download-label="${escapeHtml(art.filename)}" style="text-decoration:none;">⬇️ ${escapeHtml(art.filename)} (${escapeHtml(art.size)})</a>`;
+                            return `<a href="${escapeHtml(art.url)}" download="${escapeHtml(art.filename)}" class="btn-cyber-ghost" data-download-label="${escapeHtml(art.filename)}" style="text-decoration:none;">⬇️ ${escapeHtml(art.filename)} (${escapeHtml(art.size)})</a>`;
                         }).join("");
 
                         return `

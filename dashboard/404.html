@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 | Route Restricted — Download Portal Only</title>
+    <link rel="icon" type="image/png" href="/Main_Project/assets/logo.png">
+    <link rel="stylesheet" href="/Main_Project/css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .restricted-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .restricted-card {
+            position: relative;
+            max-width: 560px;
+            width: 100%;
+            background: var(--bg-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 0, 85, 0.45);
+            border-radius: 20px;
+            padding: 36px 32px;
+            box-shadow: var(--hud-shadow);
+            text-align: center;
+        }
+
+        .restricted-code {
+            font-family: var(--font-tactical);
+            font-size: 3.4rem;
+            font-weight: 700;
+            color: var(--crimson-threat);
+            letter-spacing: 3px;
+            margin: 12px 0 6px;
+        }
+
+        .restricted-title {
+            font-family: var(--font-tactical);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .restricted-desc {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body class="cyber-theme">
+    <div class="cyber-grid-overlay"></div>
+    <div class="ambient-glow cyan-orb"></div>
+    <div class="ambient-glow emerald-orb"></div>
+
+    <div class="restricted-wrap">
+        <div class="restricted-card">
+            <div class="hud-bracket top-left"></div>
+            <div class="hud-bracket top-right"></div>
+            <div class="hud-bracket bottom-left"></div>
+            <div class="hud-bracket bottom-right"></div>
+
+            <img src="/Main_Project/assets/logo.png" alt="Hardware Security Gateway Logo" class="app-logo-lg" style="margin: 0 auto 10px; display: block;" />
+            <span class="badge-crimson">ROUTE NOT PERMITTED</span>
+            <div class="restricted-code">404</div>
+            <h1 class="restricted-title">DOWNLOAD PORTAL ONLY</h1>
+            <p class="restricted-desc">
+                The web console is only available inside the installed desktop application. No additional web routes or extensions are hosted on this site.
+            </p>
+            <a id="btn-home" href="/Main_Project/" class="btn-cyber-laser" style="display:inline-flex;width:auto;padding:13px 26px;text-decoration:none;">
+                <span>← RETURN TO DOWNLOAD PAGE</span>
+                <span class="laser-shine"></span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const theme = localStorage.getItem("gateway-cyber-theme") || "dark";
+            document.body.classList.toggle("light-theme", theme === "light");
+            const btn = document.getElementById("btn-home");
+            if (btn && !window.location.pathname.startsWith("/Main_Project")) {
+                btn.setAttribute("href", "/");
+            }
+        })();
+    </script>
+</body>
+</html>

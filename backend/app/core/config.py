@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = f"sqlite:///{os.path.join(_DATA_DIR, 'gateway_audit.db').replace(os.sep, '/')}"
 
     # Bundled asset paths
-    DASHBOARD_DIR: str = os.path.join(_BUNDLE_DIR, "dashboard")
+    DASHBOARD_DIR: str = os.path.join(_BUNDLE_DIR, "desktop_ui")
     APP_ICON_PATH: str = os.path.join(
         _BUNDLE_DIR if getattr(sys, "frozen", False) else _DATA_DIR,
         "assets",
