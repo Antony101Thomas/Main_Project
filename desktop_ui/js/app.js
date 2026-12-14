@@ -717,17 +717,44 @@ document.addEventListener("DOMContentLoaded", () => {
     const pairText = document.getElementById("project-m-pair-text");
     const btnAcceptPair = document.getElementById("btn-accept-pair");
     const btnDismissPair = document.getElementById("btn-dismiss-pair");
+    const sidebarConnStatus = document.getElementById("sidebar-conn-status");
     let detectedProjectMHost = null;
+    let isProjectMConnected = false;
 
     function isProjectMDevice(dev) {
         const name = (dev.name || "").toLowerCase();
         return name.includes("project m") || name.includes("project-m") || name.includes("projectm");
     }
 
+    function setConnectedState(connected, label = "") {
+        isProjectMConnected = connected;
+        if (btnScanProjectM) {
+            btnScanProjectM.disabled = false;
+            btnScanProjectM.textContent = connected ? "⏏️ EJECT / DISCONNECT" : "🔍 START SCANNING";
+        }
+        if (sidebarConnStatus) {
+            sidebarConnStatus.innerHTML = connected
+                ? `PAIRED: <strong>${label || "PROJECT M"}</strong>`
+                : `SYSTEM: <strong>ARMED // ONLINE</strong>`;
+        }
+    }
+
     async function scanForProjectM() {
+        if (isProjectMConnected) {
+            if (gatewayWs) {
+                try { gatewayWs.close(); } catch (_) {}
+                gatewayWs = null;
+            }
+            gatewayBaseUrl = null;
+            detectedProjectMHost = null;
+            setConnectedState(false);
+            appendLog("info", "[DISCONNECT] Ejected and disconnected from Project M.");
+            return;
+        }
+
         if (btnScanProjectM) {
             btnScanProjectM.disabled = true;
-            btnScanProjectM.textContent = "⏳ SCANNING WIFI & WIRED...";
+            btnScanProjectM.textContent = "⏳ SCANNING...";
         }
         appendLog("info", "[SCAN] Scanning WiFi and Wired interfaces for 'Project M'...");
 
@@ -743,7 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (btnScanProjectM) {
             btnScanProjectM.disabled = false;
-            btnScanProjectM.textContent = "🔍 START SCANNING FOR DEVICES";
+            btnScanProjectM.textContent = "🔍 START SCANNING";
         }
 
         if (found) {
@@ -764,6 +791,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btnAcceptPair.addEventListener("click", () => {
             if (detectedProjectMHost) {
                 connectWebSocketAndSync(`http://${detectedProjectMHost}`);
+                setConnectedState(true, detectedProjectMHost);
             }
             if (pairBanner) pairBanner.classList.add("hidden");
         });

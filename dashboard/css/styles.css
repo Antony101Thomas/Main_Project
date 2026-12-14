@@ -2140,6 +2140,29 @@ body.light-theme,
     gap: 8px !important;
 }
 
+.sidebar .brand {
+    gap: 8px !important;
+    align-items: center !important;
+}
+
+.sidebar .app-logo-sm {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 7px !important;
+}
+
+.sidebar .brand-text h2 {
+    font-size: 0.84rem !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+}
+
+.sidebar .brand-tag {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.8px !important;
+    white-space: nowrap !important;
+}
+
 .top-bar {
     border-bottom: var(--panel-border) !important;
 }
