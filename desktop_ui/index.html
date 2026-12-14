@@ -222,32 +222,34 @@
             <!-- Overview Section -->
             <section id="tab-overview" class="tab-content active">
                 <!-- Read-Only Hardware File Explorer -->
-                <div class="cyber-card full-width" style="margin-bottom:18px;padding:18px 20px;">
-                    <div class="card-title-bar" style="margin-bottom:12px;">
+                <div class="cyber-card full-width explorer-card" style="padding:18px 20px;">
+                    <div class="card-title-bar" style="margin-bottom:12px;flex-shrink:0;">
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                             <h2>HARDWARE FILE EXPLORER</h2>
                             <span class="badge-cyan" style="font-size:0.68rem;">READ-ONLY VIEW</span>
                         </div>
                         <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);" id="explorer-path">/mnt/source_ro</span>
                     </div>
-                    <table class="data-table explorer-table">
-                        <thead>
-                            <tr>
-                                <th>NAME</th>
-                                <th>TYPE</th>
-                                <th>SIZE</th>
-                                <th>STATUS</th>
-                            </tr>
-                        </thead>
-                        <tbody id="explorer-table-body">
-                            <tr>
-                                <td colspan="4" class="text-center" style="padding:26px 12px;color:var(--text-muted);">
-                                    No removable media mounted. Connect Project M to inspect folders and files (read-only).
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <div id="explorer-readonly-note" style="margin-top:10px;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);">
+                    <div class="explorer-scroll-wrap">
+                        <table class="data-table explorer-table">
+                            <thead>
+                                <tr>
+                                    <th>NAME</th>
+                                    <th>TYPE</th>
+                                    <th>SIZE</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="explorer-table-body">
+                                <tr>
+                                    <td colspan="4" class="text-center" style="padding:26px 12px;color:var(--text-muted);">
+                                        No removable media mounted. Connect Project M to inspect folders and files (read-only).
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="explorer-readonly-note" style="margin-top:10px;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);flex-shrink:0;">
                         🔒 Read-only inspection: files and folders are listed for verification only and cannot be opened.
                     </div>
                 </div>
