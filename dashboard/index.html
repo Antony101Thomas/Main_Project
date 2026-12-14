@@ -187,22 +187,6 @@
                 <span class="status-beacon online"></span>
                 <span>SYSTEM: <strong>ARMED // ONLINE</strong></span>
             </div>
-
-            <!-- Operator Session Card -->
-            <div class="user-session-card">
-                <div class="user-avatar-circle">🛡️</div>
-                <div class="user-meta">
-                    <span class="user-email-label" id="sidebar-user-email">admin@gateway.sec</span>
-                    <span class="user-role-label">CLEARANCE: L4 OPERATOR</span>
-                </div>
-                <button type="button" id="btn-sidebar-logout" class="btn-icon-logout" title="Lock Console & Sign Out">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                </button>
-            </div>
         </aside>
 
         <!-- Main Content Area -->
@@ -212,12 +196,26 @@
                     <h1 id="page-title">TELEMETRY OVERVIEW</h1>
                 </div>
                 <div class="top-bar-actions">
+                    <button id="btn-scan-project-m" class="btn-cyber-laser" style="width:auto;padding:8px 16px;font-size:0.75rem;">
+                        🔍 START SCANNING FOR DEVICES
+                    </button>
                     <button id="btn-theme-toggle" class="btn-cyber-ghost btn-theme-toggle" title="Toggle Light / Dark Mode">
                         <span class="theme-icon">☀️</span>
                         <span class="theme-text">LIGHT</span>
                     </button>
                 </div>
             </header>
+
+            <!-- Project M Pair Request Banner -->
+            <div id="project-m-pair-banner" class="hidden" style="margin-bottom:18px;padding:14px 18px;border:1px solid var(--emerald-neon);background:var(--emerald-subtle);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div style="font-family:var(--font-mono);font-size:0.82rem;">
+                    <strong style="color:var(--emerald-neon);">[PAIR REQUEST]</strong> <span id="project-m-pair-text">Project M detected!</span>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" id="btn-accept-pair" class="btn-cyber-laser" style="width:auto;padding:6px 14px;font-size:0.72rem;">PAIR DEVICE</button>
+                    <button type="button" id="btn-dismiss-pair" class="btn-cyber-ghost" style="padding:6px 12px;font-size:0.72rem;">DISMISS</button>
+                </div>
+            </div>
 
             <!-- Overview Section -->
             <section id="tab-overview" class="tab-content active">

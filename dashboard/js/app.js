@@ -709,6 +709,71 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 1100);
     }
 
+    // =========================================================================
+    // PROJECT M DEVICE SCANNER & PAIR REQUEST
+    // =========================================================================
+    const btnScanProjectM = document.getElementById("btn-scan-project-m");
+    const pairBanner = document.getElementById("project-m-pair-banner");
+    const pairText = document.getElementById("project-m-pair-text");
+    const btnAcceptPair = document.getElementById("btn-accept-pair");
+    const btnDismissPair = document.getElementById("btn-dismiss-pair");
+    let detectedProjectMHost = null;
+
+    function isProjectMDevice(dev) {
+        const name = (dev.name || "").toLowerCase();
+        return name.includes("project m") || name.includes("project-m") || name.includes("projectm");
+    }
+
+    async function scanForProjectM() {
+        if (btnScanProjectM) {
+            btnScanProjectM.disabled = true;
+            btnScanProjectM.textContent = "⏳ SCANNING WIFI & WIRED...";
+        }
+        appendLog("info", "[SCAN] Scanning WiFi and Wired interfaces for 'Project M'...");
+
+        let found = null;
+        try {
+            const resp = await fetch("/api/v1/network/devices");
+            if (resp.ok) {
+                const payload = await resp.json();
+                const devs = payload.devices || [];
+                found = devs.find((d) => isProjectMDevice(d)) || devs.find((d) => d.is_raspberry_pi);
+            }
+        } catch (_) {}
+
+        if (btnScanProjectM) {
+            btnScanProjectM.disabled = false;
+            btnScanProjectM.textContent = "🔍 START SCANNING FOR DEVICES";
+        }
+
+        if (found) {
+            detectedProjectMHost = `${found.ip}:8000`;
+            const label = found.name && found.name !== found.ip ? `${found.name} (${found.ip})` : found.ip;
+            if (pairText) pairText.textContent = `Device '${label}' detected — Pair request sent!`;
+            if (pairBanner) pairBanner.classList.remove("hidden");
+            appendLog("success", `[PAIR REQUEST] Sent pair request to ${label}`);
+        } else {
+            appendLog("warning", "[SCAN] No device named 'Project M' found on WiFi/Wired yet.");
+        }
+    }
+
+    if (btnScanProjectM) {
+        btnScanProjectM.addEventListener("click", scanForProjectM);
+    }
+    if (btnAcceptPair) {
+        btnAcceptPair.addEventListener("click", () => {
+            if (detectedProjectMHost) {
+                connectWebSocketAndSync(`http://${detectedProjectMHost}`);
+            }
+            if (pairBanner) pairBanner.classList.add("hidden");
+        });
+    }
+    if (btnDismissPair) {
+        btnDismissPair.addEventListener("click", () => {
+            if (pairBanner) pairBanner.classList.add("hidden");
+        });
+    }
+
     // Expose demo scan runner globally for testing/simulation
     window.runFullDemoScan = runFullDemoScan;
 
