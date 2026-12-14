@@ -461,39 +461,39 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnWifiScan) {
         btnWifiScan.addEventListener("click", async () => {
             if (wifiDeviceList) wifiDeviceList.innerHTML = "";
-            if (wifiScanStatus) wifiScanStatus.textContent = "Scanning common WiFi gateway hosts...";
+            if (wifiScanStatus) wifiScanStatus.textContent = "Scanning devices on your WiFi...";
 
-            const candidates = ["raspberrypi.local:8000", "gateway.local:8000", "127.0.0.1:8000", "localhost:8000"];
-            const currentHost = window.location.hostname;
-            if (/^\d+\.\d+\.\d+\.\d+$/.test(currentHost)) {
-                const prefix = currentHost.split(".").slice(0, 3).join(".");
-                for (let i = 1; i <= 254; i++) {
-                    candidates.push(`${prefix}.${i}:8000`);
+            // 1. Use local backend ARP/WiFi discovery when available
+            try {
+                const apiResp = await fetch("/api/v1/network/devices");
+                if (apiResp.ok) {
+                    const payload = await apiResp.json();
+                    const devs = payload.devices || [];
+                    if (devs.length > 0) {
+                        if (wifiScanStatus) wifiScanStatus.textContent = `PC IP: ${payload.local_ip} — Found ${devs.length} device(s) on same WiFi:`;
+                        devs.forEach((d) => {
+                            const btn = document.createElement("button");
+                            btn.type = "button";
+                            btn.className = "btn-cyber-ghost";
+                            btn.style.cssText = "width:100%;text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;";
+                            const tag = d.is_gateway ? "GATEWAY READY" : "CONNECT";
+                            btn.innerHTML = `<span>📶 <strong>${d.ip}:8000</strong> <small style="opacity:0.7;">(${d.mac})</small></span><span style="color:var(--emerald-neon);">${tag}</span>`;
+                            btn.addEventListener("click", () => connectToWifiHost(`${d.ip}:8000`));
+                            if (wifiDeviceList) wifiDeviceList.appendChild(btn);
+                        });
+                        return;
+                    }
                 }
-            }
+            } catch (_) {}
 
-            const found = [];
-            for (let i = 0; i < candidates.length; i += 25) {
-                const batch = candidates.slice(i, i + 25).map((h) => probeGatewayHealth(h, 900));
-                const results = await Promise.all(batch);
-                results.forEach((r) => { if (r) found.push(r); });
-            }
-
-            if (found.length === 0) {
-                if (wifiScanStatus) wifiScanStatus.textContent = "No gateway auto-detected. Enter your Raspberry Pi IP (e.g. 192.168.1.45:8000) above and click CONNECT.";
+            if (window.location.protocol === "https:") {
+                if (wifiScanStatus) {
+                    wifiScanStatus.textContent = "Browser HTTPS blocks WiFi/ARP scanning. Run the desktop app (or http://127.0.0.1:8000) to scan all devices on your WiFi.";
+                }
                 return;
             }
 
-            if (wifiScanStatus) wifiScanStatus.textContent = `Found ${found.length} gateway device(s) on your network:`;
-            found.forEach((item) => {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "btn-cyber-ghost";
-                btn.style.cssText = "width:100%;text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;";
-                btn.innerHTML = `<span>📶 <strong>${item.host}</strong> — ${item.data.appliance || "Gateway"}</span><span style="color:var(--emerald-neon);">CONNECT</span>`;
-                btn.addEventListener("click", () => connectToWifiHost(item.host));
-                if (wifiDeviceList) wifiDeviceList.appendChild(btn);
-            });
+            if (wifiScanStatus) wifiScanStatus.textContent = "No gateway auto-detected. Enter your Raspberry Pi IP (e.g. 192.168.1.45:8000) above and click CONNECT.";
         });
     }
 
