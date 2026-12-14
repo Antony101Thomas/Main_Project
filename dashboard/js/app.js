@@ -463,15 +463,23 @@ document.addEventListener("DOMContentLoaded", () => {
                     devs.forEach((d) => {
                         const row = document.createElement("div");
                         row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:var(--panel-border);background:var(--bg-surface);";
-                        const info = document.createElement("span");
-                        info.style.cssText = "font-family:var(--font-mono);font-size:0.78rem;";
-                        info.innerHTML = `<strong>${d.ip}</strong> <small style="opacity:0.7;">(${d.mac})</small>`;
+                        const info = document.createElement("div");
+                        info.style.cssText = "font-family:var(--font-mono);font-size:0.78rem;display:flex;flex-direction:column;gap:2px;";
+                        const displayName = d.name && d.name !== d.ip ? `${d.name} (${d.ip})` : d.ip;
+                        info.innerHTML = `<span><strong>${displayName}</strong></span><small style="opacity:0.75;">Type: ${d.device_type || "Network Device"} • ${d.mac}</small>`;
                         const btn = document.createElement("button");
                         btn.type = "button";
                         btn.className = "btn-cyber-laser";
                         btn.style.cssText = "width:auto;padding:6px 14px;font-size:0.72rem;";
-                        btn.textContent = d.is_gateway ? "CONNECT (GATEWAY)" : "CONNECT";
-                        btn.addEventListener("click", () => connectToWifiHost(`${d.ip}:8000`));
+                        if (d.is_raspberry_pi) {
+                            btn.textContent = "CONNECT PI 5";
+                            btn.addEventListener("click", () => connectToWifiHost(`${d.ip}:8000`));
+                        } else {
+                            btn.textContent = d.device_type || "NOT PI 5";
+                            btn.disabled = true;
+                            btn.style.opacity = "0.45";
+                            btn.style.cursor = "not-allowed";
+                        }
                         row.appendChild(info);
                         row.appendChild(btn);
                         if (wifiDeviceList) wifiDeviceList.appendChild(row);

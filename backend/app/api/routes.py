@@ -57,9 +57,37 @@ def _probe_gateway(ip: str) -> bool:
         return False
 
 
+def _resolve_hostname(ip: str) -> str:
+    try:
+        old_timeout = socket.getdefaulttimeout()
+        socket.setdefaulttimeout(0.4)
+        host = socket.gethostbyaddr(ip)[0]
+        socket.setdefaulttimeout(old_timeout)
+        return host
+    except Exception:
+        return ""
+
+
+def _guess_device_type(ip: str, mac: str, hostname: str, is_gateway: bool) -> str:
+    m = mac.lower().replace("-", ":")
+    h = hostname.lower()
+    pi_ouis = ("b8:27:eb", "dc:a6:32", "e4:5f:01", "d8:3a:dd", "2c:cf:67", "28:cd:c1")
+    if is_gateway or m.startswith(pi_ouis) or "raspberry" in h or "pi5" in h:
+        return "Raspberry Pi 5"
+    if ip.endswith(".1") or "router" in h or "gateway" in h:
+        return "Router / Gateway"
+    if any(k in h for k in ("iphone", "android", "galaxy", "pixel", "oneplus", "redmi", "phone")):
+        return "Phone"
+    if any(k in h for k in ("tv", "bravia", "roku", "firetv", "chromecast", "webos", "tizen")):
+        return "TV / Media"
+    if any(k in h for k in ("desktop", "laptop", "macbook", "pc", "win")):
+        return "PC / Laptop"
+    return "Network Device"
+
+
 @router.get("/network/devices")
 def discover_wifi_devices():
-    """Returns real devices on the same WiFi/LAN subnet via ARP + gateway probe."""
+    """Returns real devices on the same WiFi/LAN subnet with name, type, and Pi 5 detection."""
     local_ip = _get_local_ip()
     prefix = ".".join(local_ip.split(".")[:3]) if "." in local_ip else ""
     devices = []
@@ -81,7 +109,12 @@ def discover_wifi_devices():
 
     with ThreadPoolExecutor(max_workers=20) as pool:
         flags = list(pool.map(lambda d: _probe_gateway(d["ip"]), devices))
-    for d, is_gw in zip(devices, flags):
+        hosts = list(pool.map(lambda d: _resolve_hostname(d["ip"]), devices))
+
+    for d, is_gw, host in zip(devices, flags, hosts):
         d["is_gateway"] = is_gw
+        d["name"] = host or d["ip"]
+        d["device_type"] = _guess_device_type(d["ip"], d["mac"], host, is_gw)
+        d["is_raspberry_pi"] = d["device_type"] == "Raspberry Pi 5"
 
     return {"local_ip": local_ip, "devices": devices}
