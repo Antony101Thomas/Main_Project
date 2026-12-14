@@ -41,6 +41,24 @@ def get_system_health():
 
 
 def _get_local_ip() -> str:
+    """Return the active Wi-Fi adapter's IPv4 address (excluding Ethernet)."""
+    try:
+        ps = (
+            "(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { "
+            "$a = Get-NetAdapter -InterfaceIndex $_.InterfaceIndex -ErrorAction SilentlyContinue; "
+            "$a -and $a.Status -eq 'Up' -and ($a.PhysicalMediaType -eq 'Native 802.11' -or $a.Name -like '*Wi-Fi*') -and $_.IPAddress -notlike '169.254.*' "
+            "} | Select-Object -First 1 -ExpandProperty IPAddress)"
+        )
+        ip = subprocess.check_output(
+            ["powershell.exe", "-NoProfile", "-Command", ps],
+            text=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            timeout=3,
+        ).strip()
+        if ip:
+            return ip
+    except Exception:
+        pass
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
             s.connect(("8.8.8.8", 80))
@@ -72,7 +90,7 @@ def _guess_device_type(ip: str, mac: str, hostname: str, is_gateway: bool) -> st
     m = mac.lower().replace("-", ":")
     h = hostname.lower()
     pi_ouis = ("b8:27:eb", "dc:a6:32", "e4:5f:01", "d8:3a:dd", "2c:cf:67", "28:cd:c1")
-    if is_gateway or m.startswith(pi_ouis) or "raspberry" in h or "pi5" in h:
+    if is_gateway or m.startswith(pi_ouis) or "raspberry" in h or "pi5" in h or "scannerpi" in h:
         return "Raspberry Pi 5"
     if ip.endswith(".1") or "router" in h or "gateway" in h:
         return "Router / Gateway"

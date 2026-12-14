@@ -723,7 +723,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function isProjectMDevice(dev) {
         const name = (dev.name || "").toLowerCase();
-        return name.includes("project m") || name.includes("project-m") || name.includes("projectm");
+        return name.includes("scannerpi") || name.includes("scanner-pi") || name.includes("scanner pi");
     }
 
     function setConnectedState(connected, label = "") {
@@ -756,7 +756,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btnScanProjectM.disabled = true;
             btnScanProjectM.textContent = "⏳ SCANNING...";
         }
-        appendLog("info", "[SCAN] Scanning WiFi and Wired interfaces for 'Project M'...");
+        appendLog("info", "[SCAN] Scanning WiFi and Wired interfaces for 'scannerPi'...");
 
         let found = null;
         try {
@@ -780,7 +780,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (pairBanner) pairBanner.classList.remove("hidden");
             appendLog("success", `[PAIR REQUEST] Sent pair request to ${label}`);
         } else {
-            appendLog("warning", "[SCAN] No device named 'Project M' found on WiFi/Wired yet.");
+            appendLog("warning", "[SCAN] No device named 'scannerPi' found on WiFi/Wired yet.");
         }
     }
 
