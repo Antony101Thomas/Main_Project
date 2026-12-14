@@ -2241,3 +2241,69 @@ body.light-theme .radar-hud-svg .pulsing-shield-core path:nth-child(4) {
     padding: 36px 24px !important;
 }
 
+/* Compact 4 Metric Boxes (~40% shorter) */
+.metrics-grid-compact {
+    gap: 12px !important;
+    margin-bottom: 0 !important;
+}
+
+.metrics-grid-compact .cyber-metric-pod {
+    padding: 12px 14px !important;
+}
+
+.metrics-grid-compact .metric-header {
+    margin-bottom: 6px !important;
+}
+
+.metrics-grid-compact .metric-icon-wrap {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 0.9rem !important;
+}
+
+.metrics-grid-compact h3 {
+    font-size: 0.68rem !important;
+    margin-bottom: 2px !important;
+}
+
+.metrics-grid-compact .metric-value {
+    font-size: 1.45rem !important;
+    margin-bottom: 2px !important;
+}
+
+.metrics-grid-compact .metric-sub {
+    font-size: 0.68rem !important;
+}
+
+/* Read-Only Hardware File Explorer Status Dots */
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.status-dot.green {
+    background: #2ce046;
+    box-shadow: 0 0 8px rgba(44, 224, 70, 0.55);
+}
+
+.status-dot.orange {
+    background: #ffb703;
+    box-shadow: 0 0 8px rgba(255, 183, 3, 0.55);
+}
+
+.status-dot.red {
+    background: #ff0055;
+    box-shadow: 0 0 8px rgba(255, 0, 85, 0.55);
+}
+
+.explorer-item-cell {
+    display: flex;
+    align-items: center;
+    cursor: not-allowed;
+    user-select: none;
+}
+

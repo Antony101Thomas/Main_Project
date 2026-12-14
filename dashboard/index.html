@@ -221,109 +221,77 @@
 
             <!-- Overview Section -->
             <section id="tab-overview" class="tab-content active">
-                <div class="metrics-grid">
+                <!-- Read-Only Hardware File Explorer -->
+                <div class="cyber-card full-width" style="margin-bottom:18px;padding:18px 20px;">
+                    <div class="card-title-bar" style="margin-bottom:12px;">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <h2>HARDWARE FILE EXPLORER</h2>
+                            <span class="badge-cyan" style="font-size:0.68rem;">READ-ONLY VIEW</span>
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);" id="explorer-path">/mnt/source_ro</span>
+                    </div>
+                    <table class="data-table explorer-table">
+                        <thead>
+                            <tr>
+                                <th>NAME</th>
+                                <th>TYPE</th>
+                                <th>SIZE</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="explorer-table-body">
+                            <tr>
+                                <td colspan="4" class="text-center" style="padding:26px 12px;color:var(--text-muted);">
+                                    No removable media mounted. Connect Project M to inspect folders and files (read-only).
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="explorer-readonly-note" style="margin-top:10px;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);">
+                        🔒 Read-only inspection: files and folders are listed for verification only and cannot be opened.
+                    </div>
+                </div>
+
+                <!-- Compact 4 Metric Boxes (Bottom) -->
+                <div class="metrics-grid metrics-grid-compact">
                     <div class="cyber-metric-pod metric-sessions">
-                        <div class="pod-bracket-tl"></div>
                         <div class="metric-header">
                             <span class="metric-icon-wrap cyan">📁</span>
                             <span class="metric-badge cyan">AUDITED</span>
                         </div>
                         <h3>MEDIA SESSIONS</h3>
                         <p class="metric-value" id="metric-sessions">0</p>
-                        <span class="metric-sub">Hot-plug storage devices audited</span>
+                        <span class="metric-sub">Devices audited</span>
                     </div>
 
                     <div class="cyber-metric-pod metric-files">
-                        <div class="pod-bracket-tl"></div>
                         <div class="metric-header">
                             <span class="metric-icon-wrap emerald">🛡️</span>
                             <span class="metric-badge emerald">VERIFIED SAFE</span>
                         </div>
                         <h3>INSPECTED OBJECTS</h3>
                         <p class="metric-value" id="metric-files">0</p>
-                        <span class="metric-sub">Processed via 9-stage heuristics</span>
+                        <span class="metric-sub">9-stage heuristics</span>
                     </div>
 
                     <div class="cyber-metric-pod metric-quarantine">
-                        <div class="pod-bracket-tl"></div>
                         <div class="metric-header">
                             <span class="metric-icon-wrap amber">☣️</span>
                             <span class="metric-badge amber">ISOLATED</span>
                         </div>
                         <h3>QUARANTINE VAULT</h3>
                         <p class="metric-value" id="metric-quarantine">0</p>
-                        <span class="metric-sub">Stored safely on isolated SSD</span>
+                        <span class="metric-sub">Isolated SSD</span>
                     </div>
 
                     <div class="cyber-metric-pod metric-blocked">
-                        <div class="pod-bracket-tl"></div>
                         <div class="metric-header">
                             <span class="metric-icon-wrap crimson">🚫</span>
                             <span class="metric-badge crimson">THREATS KILLED</span>
                         </div>
                         <h3>NEUTRALIZED THREATS</h3>
                         <p class="metric-value" id="metric-blocked">0</p>
-                        <span class="metric-sub">Signature & heuristic detections</span>
-                    </div>
-                </div>
-
-                <!-- Two Column Dashboard Grid -->
-                <div class="overview-grid">
-                    <!-- Live Security Terminal Console -->
-                    <div class="cyber-card overview-log-card">
-                        <div class="card-title-bar">
-                            <div class="title-with-beacon">
-                                <span class="pulse-indicator-live">LIVE TELEMETRY</span>
-                                <h2>SECURITY KERNEL AUDIT STREAM</h2>
-                            </div>
-                            <span class="stream-channel">CHANNEL: /dev/kmsg [UDEV-MON]</span>
-                        </div>
-                        <div class="event-log" id="event-log">
-                            <div class="log-entry info">[SYSTEM] Hardware Gateway initialized. Monitoring udev netlink socket...</div>
-                        </div>
-                    </div>
-
-                    <!-- Hardware Appliance Defense Health -->
-                    <div class="cyber-card overview-status-card">
-                        <div class="card-title-bar">
-                            <h2>APPLIANCE DEFENSE MATRIX</h2>
-                            <span class="badge-emerald-sm">SYS-INTEGRITY: 100%</span>
-                        </div>
-                        <p class="text-sub">Physical isolation parameters & hardware runtime health</p>
-                        <div class="health-indicators">
-                            <div class="health-item">
-                                <div class="health-icon">🔒</div>
-                                <div class="health-info">
-                                    <strong>Read-Only Kernel Mount Lock</strong>
-                                    <span>Mount flags: <code>ro,nosuid,nodev,noexec</code></span>
-                                </div>
-                                <span class="badge-status allow">ENFORCED</span>
-                            </div>
-                            <div class="health-item">
-                                <div class="health-icon">⚡</div>
-                                <div class="health-info">
-                                    <strong>OverlayFS RAM tmpfs Sandbox</strong>
-                                    <span>Volatile non-persistent workspace (/mnt/overlay_tmp)</span>
-                                </div>
-                                <span class="badge-status allow">ACTIVE</span>
-                            </div>
-                            <div class="health-item">
-                                <div class="health-icon">🦀</div>
-                                <div class="health-info">
-                                    <strong>Rust Scanner Core Engine</strong>
-                                    <span>Native SHA-256 caching & Magic-byte parser</span>
-                                </div>
-                                <span class="badge-status allow">LOADED</span>
-                            </div>
-                            <div class="health-item">
-                                <div class="health-icon">💾</div>
-                                <div class="health-info">
-                                    <strong>Isolated SSD Quarantine Vault</strong>
-                                    <span>Physically independent storage (/mnt/quarantine)</span>
-                                </div>
-                                <span class="badge-status allow">SECURED</span>
-                            </div>
-                        </div>
+                        <span class="metric-sub">Blocked threats</span>
                     </div>
                 </div>
             </section>
