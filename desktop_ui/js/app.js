@@ -388,9 +388,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const radarSub = document.getElementById("radar-sub-text");
 
         if (type === "wifi") {
-            radarStatusText.textContent = "CONNECT TO GATEWAY ON SAME WIFI";
-            if (radarSub) radarSub.textContent = "Scan local WiFi or enter your Raspberry Pi IP / hostname (port 8000)";
+            radarStatusText.textContent = "DEVICES ON SAME WIFI";
+            if (radarSub) radarSub.textContent = "Select a device connected to your WiFi to establish link";
             if (wifiPanel) wifiPanel.classList.remove("hidden");
+            scanWifiDevices();
             return;
         }
 
@@ -410,9 +411,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const btnWifiBack = document.getElementById("btn-wifi-back");
-    const btnWifiConnect = document.getElementById("btn-wifi-connect");
-    const btnWifiScan = document.getElementById("btn-wifi-scan");
-    const wifiHostInput = document.getElementById("wifi-host-input");
     const wifiScanStatus = document.getElementById("wifi-scan-status");
     const wifiDeviceList = document.getElementById("wifi-device-list");
 
@@ -426,14 +424,11 @@ document.addEventListener("DOMContentLoaded", () => {
     async function connectToWifiHost(rawHost) {
         const host = normalizeHost(rawHost);
         if (!host) return;
-        if (wifiScanStatus) wifiScanStatus.textContent = `Connecting to http://${host}/api/v1/health ...`;
+        if (wifiScanStatus) wifiScanStatus.textContent = `Connecting to ${host}...`;
         const res = await probeGatewayHealth(host, 2500);
         if (!res) {
             if (wifiScanStatus) {
-                const mixedHint = window.location.protocol === "https:"
-                    ? " (Note: HTTPS pages block http:// LAN IPs; use the desktop app or http://127.0.0.1:8000 for LAN WiFi.)"
-                    : "";
-                wifiScanStatus.textContent = `Could not reach ${host}. Ensure the Raspberry Pi backend is running on port 8000 on the same WiFi.${mixedHint}`;
+                wifiScanStatus.textContent = `Could not connect to ${host} (port 8000 not responding).`;
             }
             return;
         }
@@ -454,47 +449,41 @@ document.addEventListener("DOMContentLoaded", () => {
         discoveredDevice.classList.remove("hidden");
     }
 
-    if (btnWifiConnect && wifiHostInput) {
-        btnWifiConnect.addEventListener("click", () => connectToWifiHost(wifiHostInput.value));
-    }
+    async function scanWifiDevices() {
+        if (wifiDeviceList) wifiDeviceList.innerHTML = "";
+        if (wifiScanStatus) wifiScanStatus.textContent = "Scanning devices on your WiFi...";
 
-    if (btnWifiScan) {
-        btnWifiScan.addEventListener("click", async () => {
-            if (wifiDeviceList) wifiDeviceList.innerHTML = "";
-            if (wifiScanStatus) wifiScanStatus.textContent = "Scanning devices on your WiFi...";
-
-            // 1. Use local backend ARP/WiFi discovery when available
-            try {
-                const apiResp = await fetch("/api/v1/network/devices");
-                if (apiResp.ok) {
-                    const payload = await apiResp.json();
-                    const devs = payload.devices || [];
-                    if (devs.length > 0) {
-                        if (wifiScanStatus) wifiScanStatus.textContent = `PC IP: ${payload.local_ip} — Found ${devs.length} device(s) on same WiFi:`;
-                        devs.forEach((d) => {
-                            const btn = document.createElement("button");
-                            btn.type = "button";
-                            btn.className = "btn-cyber-ghost";
-                            btn.style.cssText = "width:100%;text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;";
-                            const tag = d.is_gateway ? "GATEWAY READY" : "CONNECT";
-                            btn.innerHTML = `<span>📶 <strong>${d.ip}:8000</strong> <small style="opacity:0.7;">(${d.mac})</small></span><span style="color:var(--emerald-neon);">${tag}</span>`;
-                            btn.addEventListener("click", () => connectToWifiHost(`${d.ip}:8000`));
-                            if (wifiDeviceList) wifiDeviceList.appendChild(btn);
-                        });
-                        return;
-                    }
+        try {
+            const apiResp = await fetch("/api/v1/network/devices");
+            if (apiResp.ok) {
+                const payload = await apiResp.json();
+                const devs = payload.devices || [];
+                if (devs.length > 0) {
+                    if (wifiScanStatus) wifiScanStatus.textContent = `PC IP: ${payload.local_ip} — ${devs.length} device(s) found:`;
+                    devs.forEach((d) => {
+                        const row = document.createElement("div");
+                        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:var(--panel-border);background:var(--bg-surface);";
+                        const info = document.createElement("span");
+                        info.style.cssText = "font-family:var(--font-mono);font-size:0.78rem;";
+                        info.innerHTML = `<strong>${d.ip}</strong> <small style="opacity:0.7;">(${d.mac})</small>`;
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "btn-cyber-laser";
+                        btn.style.cssText = "width:auto;padding:6px 14px;font-size:0.72rem;";
+                        btn.textContent = d.is_gateway ? "CONNECT (GATEWAY)" : "CONNECT";
+                        btn.addEventListener("click", () => connectToWifiHost(`${d.ip}:8000`));
+                        row.appendChild(info);
+                        row.appendChild(btn);
+                        if (wifiDeviceList) wifiDeviceList.appendChild(row);
+                    });
+                    return;
                 }
-            } catch (_) {}
-
-            if (window.location.protocol === "https:") {
-                if (wifiScanStatus) {
-                    wifiScanStatus.textContent = "Browser HTTPS blocks WiFi/ARP scanning. Run the desktop app (or http://127.0.0.1:8000) to scan all devices on your WiFi.";
-                }
-                return;
             }
+        } catch (_) {}
 
-            if (wifiScanStatus) wifiScanStatus.textContent = "No gateway auto-detected. Enter your Raspberry Pi IP (e.g. 192.168.1.45:8000) above and click CONNECT.";
-        });
+        if (wifiScanStatus) {
+            wifiScanStatus.textContent = "No WiFi devices returned (open via local app / http://127.0.0.1:8000 to scan your PC's WiFi).";
+        }
     }
 
     // Open Dashboard Button
