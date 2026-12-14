@@ -273,10 +273,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // Session Locking / Logout Handler
     function lockGatewaySession() {
         dashboardApp.classList.add("hidden");
-        landingPage.classList.add("hidden");
         loginPage.classList.remove("hidden");
         loginPage.classList.remove("fade-out");
-        showLoginAlert("error", "[TERMINAL LOCKED] Hardware interface locked. Re-authentication mandated.");
+        interfaceSelection.classList.remove("hidden");
+        detectionRadar.classList.add("hidden");
     }
 
     if (btnLockSession) btnLockSession.addEventListener("click", lockGatewaySession);
@@ -338,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Open Dashboard Button
     btnOpenDashboard.addEventListener("click", () => {
-        landingPage.classList.add("hidden");
+        loginPage.classList.add("hidden");
         dashboardApp.classList.remove("hidden");
 
         if (activeConnectionData) {
@@ -352,7 +352,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Switch / Reconnect Connection Button
     btnSwitchDevice.addEventListener("click", () => {
         dashboardApp.classList.add("hidden");
-        landingPage.classList.remove("hidden");
+        loginPage.classList.remove("hidden");
         interfaceSelection.classList.remove("hidden");
         detectionRadar.classList.add("hidden");
     });

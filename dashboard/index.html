@@ -20,6 +20,10 @@
 
     <!-- Step 0: High-Tech Cyber Security Access Terminal -->
     <div id="login-page" class="login-page-wrapper">
+        <button id="btn-floating-theme-toggle" class="btn-cyber-ghost btn-theme-toggle" style="position:fixed;top:20px;right:24px;z-index:1200;" title="Toggle Light / Dark Mode">
+            <span class="theme-toggle-icon">☀️</span>
+            <span class="theme-toggle-label">LIGHT MODE</span>
+        </button>
         <div class="cyber-hud-card">
             <!-- HUD Corner Brackets -->
             <div class="hud-bracket top-left"></div>
@@ -95,164 +99,40 @@
                     <p class="cyber-subtitle">Hardware-Assisted Removable Media Gateway Interface</p>
                 </div>
 
-                <form id="login-form" class="cyber-auth-form" autocomplete="on">
-                    <!-- Email / Operator ID Field -->
-                    <div class="cyber-input-group">
-                        <label for="login-email" class="cyber-label">
-                            <span class="label-tag">OPERATOR IDENTIFIER</span>
-                            <span class="label-status" id="email-status-label">AWAITING CREDENTIAL</span>
-                        </label>
-                        <div class="input-line-wrapper">
-                            <span class="terminal-prefix">&gt;</span>
-                            <input 
-                                type="email" 
-                                id="login-email" 
-                                class="cyber-input" 
-                                placeholder="operator@gateway.sec" 
-                                required 
-                                spellcheck="false"
-                            />
-                            <div id="email-valid-icon" class="cyber-valid-badge hidden" title="Identity Verified">
-                                <span class="badge-icon">✓ VERIFIED</span>
+                <!-- Protocol Selection Matrix (Wired USB / Encrypted WiFi 6) -->
+                <div id="interface-selection" class="selection-box" style="margin-top:18px;">
+                    <div class="interface-grid" style="grid-template-columns:1fr;gap:12px;">
+                        <button class="cyber-interface-tile" data-type="usb" style="padding:16px 18px;text-align:left;display:flex;align-items:center;gap:14px;">
+                            <div class="icon" style="font-size:1.6rem;margin:0;">🔌</div>
+                            <div style="flex:1;">
+                                <h3 style="margin-bottom:2px;">Wired USB Gateway</h3>
+                                <p style="margin:0;font-size:0.82rem;">Type-A / Type-C OTG Direct Channel • 480 Mbps</p>
                             </div>
-                        </div>
-                        <div class="cyber-glow-bar"></div>
-                    </div>
+                        </button>
 
-                    <!-- Password / Access Token Field -->
-                    <div class="cyber-input-group">
-                        <label for="login-password" class="cyber-label">
-                            <span class="label-tag">CLEARANCE SECURITY TOKEN</span>
-                            <span class="label-status">ENCRYPTED</span>
-                        </label>
-                        <div class="input-line-wrapper">
-                            <span class="terminal-prefix">&gt;</span>
-                            <input 
-                                type="password" 
-                                id="login-password" 
-                                class="cyber-input" 
-                                placeholder="••••••••••••" 
-                                required 
-                            />
-                            <button type="button" id="btn-toggle-password" class="cyber-eye-btn" title="Toggle token visibility" aria-label="Toggle token visibility">
-                                <svg id="eye-icon" viewBox="0 0 24 24" class="svg-eye" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="cyber-glow-bar active-glow"></div>
-                    </div>
-
-                    <!-- Action Button: Cyber Laser Pill -->
-                    <div class="cyber-btn-wrap">
-                        <button type="submit" id="btn-login-submit" class="btn-cyber-laser">
-                            <span class="btn-text">INITIALIZE GATEWAY ACCESS</span>
-                            <span class="btn-spinner hidden"></span>
-                            <span class="laser-shine"></span>
+                        <button class="cyber-interface-tile" data-type="wifi" style="padding:16px 18px;text-align:left;display:flex;align-items:center;gap:14px;">
+                            <div class="icon" style="font-size:1.6rem;margin:0;">📶</div>
+                            <div style="flex:1;">
+                                <h3 style="margin-bottom:2px;">Encrypted WiFi 6</h3>
+                                <p style="margin:0;font-size:0.82rem;">Isolated Gateway LAN / WPA3-SAE • ~4ms Latency</p>
+                            </div>
                         </button>
                     </div>
-
-                    <!-- Error / Feedback Alert Banner -->
-                    <div id="login-alert" class="cyber-alert hidden"></div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Password / Token Recovery Modal -->
-    <div id="reset-modal" class="modal-backdrop hidden">
-        <div class="cyber-modal-card">
-            <div class="hud-bracket top-left"></div>
-            <div class="hud-bracket top-right"></div>
-            <div class="hud-bracket bottom-left"></div>
-            <div class="hud-bracket bottom-right"></div>
-            <div class="reset-header">
-                <h3>EMERGENCY OVERRIDE AUTHORIZATION</h3>
-                <button type="button" id="btn-close-reset-modal" class="btn-modal-close" aria-label="Close modal">&times;</button>
-            </div>
-            <p class="reset-description">Submit verified operator identifier to generate an isolated cryptographic recovery PIN:</p>
-            <div class="cyber-input-group">
-                <div class="input-line-wrapper">
-                    <span class="terminal-prefix">&gt;</span>
-                    <input type="email" id="reset-email" class="cyber-input" placeholder="admin@gateway.sec" value="admin@gateway.sec" />
                 </div>
-                <div class="cyber-glow-bar active-glow"></div>
-            </div>
-            <div class="reset-actions">
-                <button type="button" id="btn-send-reset-pin" class="btn-cyber-laser sm">GENERATE OVERRIDE TOKEN</button>
-                <button type="button" id="btn-cancel-reset" class="btn-cyber-ghost">ABORT</button>
-            </div>
-            <div id="reset-status" class="reset-status hidden"></div>
-        </div>
-    </div>
 
-    <!-- Step 1: Peripheral Interfacing Matrix (Landing Page) -->
-    <div id="landing-page" class="landing-container hidden">
-        <div class="cyber-landing-card">
-            <div class="hud-bracket top-left"></div>
-            <div class="hud-bracket top-right"></div>
-            <div class="hud-bracket bottom-left"></div>
-            <div class="hud-bracket bottom-right"></div>
+                <!-- Interfacing Radar Scan State -->
+                <div id="detection-radar" class="radar-box hidden" style="margin-top:18px;">
+                    <h3 id="radar-status-text" style="font-size:1rem;margin-bottom:6px;">NEGOTIATING PERIPHERAL HANDSHAKE...</h3>
+                    <p class="radar-sub" style="margin-bottom:14px;">Establishing isolated hardware socket with Raspberry Pi security kernel</p>
 
-            <div class="landing-header">
-                <div class="shield-logo-cyber">
-                    <img src="assets/logo.png" alt="Hardware Security Gateway Logo" class="app-logo-lg" />
-                </div>
-                <h1>PERIPHERAL INTERFACING MATRIX</h1>
-                <p>Select hardware communications protocol to bind client workstation to Gateway GUI</p>
-            </div>
-
-            <!-- Protocol Selection Matrix -->
-            <div id="interface-selection" class="selection-box">
-                <div class="section-badge">COMMUNICATIONS BUS</div>
-                <h2>SELECT HOST INTERFACE PROTOCOL</h2>
-                <p class="subtitle">Secure hardware channel connecting client console to Raspberry Pi Security Gateway:</p>
-
-                <div class="interface-grid">
-                    <button class="cyber-interface-tile" data-type="usb">
-                        <div class="tile-corner"></div>
-                        <div class="icon">🔌</div>
-                        <h3>Wired USB Gateway</h3>
-                        <p>Type-A / Type-C OTG Direct Channel</p>
-                        <div class="tile-meta">
-                            <span class="badge-cyan">480 Mbps USB 2.0/3.0</span>
-                            <span class="latency">&lt; 1ms Jitter</span>
+                    <div id="discovered-device" class="discovered-card hidden" style="padding:14px;">
+                        <div class="discovered-icon" id="device-icon">⚡</div>
+                        <div class="discovered-info">
+                            <h4 id="device-name">HARDWARE SECURITY GATEWAY APPLIANCE</h4>
+                            <p id="device-details">Channel: Active | Udev Listener: Armed | Policy Engine: Ready</p>
                         </div>
-                    </button>
-
-                    <button class="cyber-interface-tile" data-type="wifi">
-                        <div class="tile-corner"></div>
-                        <div class="icon">📶</div>
-                        <h3>Encrypted WiFi 6</h3>
-                        <p>Isolated Gateway LAN / WPA3-SAE</p>
-                        <div class="tile-meta">
-                            <span class="badge-emerald">WPA3-Enterprise</span>
-                            <span class="latency">~ 4ms Latency</span>
-                        </div>
-                    </button>
-
-                </div>
-            </div>
-
-            <!-- Interfacing Radar Scan State -->
-            <div id="detection-radar" class="radar-box hidden">
-                <div class="cyber-radar-pulse">
-                    <div class="pulse-ring ring-1"></div>
-                    <div class="pulse-ring ring-2"></div>
-                    <div class="pulse-core">⚡</div>
-                </div>
-                <h3 id="radar-status-text">NEGOTIATING PERIPHERAL HANDSHAKE...</h3>
-                <p class="radar-sub">Establishing isolated hardware socket with Raspberry Pi security kernel (2-3s)</p>
-
-                <!-- Discovered Hardware Gateway Pod -->
-                <div id="discovered-device" class="discovered-card hidden">
-                    <div class="discovered-icon" id="device-icon">⚡</div>
-                    <div class="discovered-info">
-                        <h4 id="device-name">HARDWARE SECURITY GATEWAY APPLIANCE</h4>
-                        <p id="device-details">Channel: Active | Udev Listener: Armed | Policy Engine: Ready</p>
+                        <button id="btn-open-dashboard" class="btn-cyber-laser" style="margin-top:12px;">MOUNT GATEWAY DASHBOARD 🚀</button>
                     </div>
-                    <button id="btn-open-dashboard" class="btn-cyber-laser">MOUNT GATEWAY DASHBOARD 🚀</button>
                 </div>
             </div>
         </div>
