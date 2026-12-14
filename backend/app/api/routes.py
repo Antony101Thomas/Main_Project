@@ -85,12 +85,31 @@ def _guess_device_type(ip: str, mac: str, hostname: str, is_gateway: bool) -> st
     return "Network Device"
 
 
+def _ping_ip(ip: str) -> None:
+    try:
+        subprocess.run(
+            ["ping", "-n", "1", "-w", "200", ip],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            timeout=1,
+        )
+    except Exception:
+        pass
+
+
 @router.get("/network/devices")
 def discover_wifi_devices():
-    """Returns real devices on the same WiFi/LAN subnet with name, type, and Pi 5 detection."""
+    """Actively sweeps the local /24 subnet, deduplicates ARP entries, and identifies devices."""
     local_ip = _get_local_ip()
     prefix = ".".join(local_ip.split(".")[:3]) if "." in local_ip else ""
+
+    if prefix:
+        with ThreadPoolExecutor(max_workers=64) as sweep_pool:
+            sweep_pool.map(_ping_ip, [f"{prefix}.{i}" for i in range(1, 255)])
+
     devices = []
+    seen_ips = set()
 
     try:
         out = subprocess.check_output(["arp", "-a"], text=True, stderr=subprocess.DEVNULL, timeout=5)
@@ -99,10 +118,11 @@ def discover_wifi_devices():
             if not m:
                 continue
             ip, mac, kind = m.group(1), m.group(2), m.group(3)
-            if ip.endswith(".255") or ip.startswith("224.") or ip.startswith("239."):
+            if ip in seen_ips or ip.endswith(".255") or ip.startswith("224.") or ip.startswith("239."):
                 continue
             if prefix and not ip.startswith(prefix + "."):
                 continue
+            seen_ips.add(ip)
             devices.append({"ip": ip, "mac": mac, "type": kind, "is_gateway": False})
     except Exception:
         pass

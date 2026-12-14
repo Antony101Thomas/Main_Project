@@ -2227,3 +2227,9 @@ body.light-theme .radar-hud-svg .pulsing-shield-core path:nth-child(4) {
     stroke: #169e2d !important;
 }
 
+.login-page-wrapper {
+    overflow-y: auto !important;
+    align-items: flex-start !important;
+    padding: 36px 24px !important;
+}
+
