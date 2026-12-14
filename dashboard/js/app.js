@@ -311,29 +311,190 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    let gatewayBaseUrl = null;
+    let gatewayWs = null;
+
+    function normalizeHost(raw) {
+        let host = (raw || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+        if (!host) return "";
+        if (!host.includes(":")) host += ":8000";
+        return host;
+    }
+
+    async function probeGatewayHealth(host, timeoutMs = 1500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const resp = await fetch(`http://${host}/api/v1/health`, { signal: controller.signal });
+            if (!resp.ok) return null;
+            const data = await resp.json();
+            return { host, data };
+        } catch (_) {
+            return null;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function connectWebSocketAndSync(baseUrl) {
+        if (gatewayWs) {
+            try { gatewayWs.close(); } catch (_) {}
+        }
+        const wsUrl = baseUrl.replace(/^http/i, "ws") + "/ws/scan-events";
+        try {
+            gatewayWs = new WebSocket(wsUrl);
+            gatewayWs.onopen = () => {
+                appendLog("success", `[WS LIVE] Connected to Raspberry Pi telemetry stream (${wsUrl})`);
+            };
+            gatewayWs.onmessage = (event) => {
+                try {
+                    const msg = JSON.parse(event.data);
+                    appendLog("info", `[PI EVENT: ${msg.type}] ${JSON.stringify(msg.data)}`);
+                } catch (_) {
+                    appendLog("info", `[PI EVENT] ${event.data}`);
+                }
+            };
+            gatewayWs.onerror = () => {
+                appendLog("warning", `[WS] WebSocket connection error on ${wsUrl}`);
+            };
+        } catch (_) {}
+
+        fetch(`${baseUrl}/api/v1/sessions?limit=10`)
+            .then((r) => (r.ok ? r.json() : []))
+            .then((sessions) => {
+                const m = document.getElementById("metric-sessions");
+                if (m && Array.isArray(sessions)) m.textContent = String(sessions.length);
+            })
+            .catch(() => {});
+
+        fetch(`${baseUrl}/api/v1/audit-logs?limit=20`)
+            .then((r) => (r.ok ? r.json() : []))
+            .then((logs) => {
+                const auditList = document.getElementById("audit-list");
+                if (!auditList || !Array.isArray(logs) || logs.length === 0) return;
+                auditList.innerHTML = logs.map((l) =>
+                    `<div class="audit-item"><span class="badge info">${l.event_type || "LOG"}</span> <span>${l.message || ""}</span></div>`
+                ).join("");
+            })
+            .catch(() => {});
+    }
+
     function startGatewayConnection(type) {
         interfaceSelection.classList.add("hidden");
         detectionRadar.classList.remove("hidden");
         discoveredDevice.classList.add("hidden");
 
-        const labels = {
-            usb: "NEGOTIATING WIRED USB BUS PROTOCOL (OTG DIRECT)...",
-            wifi: "PERFORMING WPA3-SAE CRYPTOGRAPHIC HANDSHAKE..."
-        };
+        const wifiPanel = document.getElementById("wifi-connect-panel");
+        const radarSub = document.getElementById("radar-sub-text");
 
-        radarStatusText.textContent = labels[type] || "NEGOTIATING PERIPHERAL PROTOCOL...";
+        if (type === "wifi") {
+            radarStatusText.textContent = "CONNECT TO GATEWAY ON SAME WIFI";
+            if (radarSub) radarSub.textContent = "Scan local WiFi or enter your Raspberry Pi IP / hostname (port 8000)";
+            if (wifiPanel) wifiPanel.classList.remove("hidden");
+            return;
+        }
 
-        // Simulate connection setup delay
+        if (wifiPanel) wifiPanel.classList.add("hidden");
+        radarStatusText.textContent = "NEGOTIATING WIRED USB BUS PROTOCOL (OTG DIRECT)...";
+        if (radarSub) radarSub.textContent = "Establishing isolated hardware socket with Raspberry Pi security kernel";
+
         setTimeout(() => {
             const preset = connectionPresets[type];
             activeConnectionData = preset;
             deviceIcon.textContent = preset.icon;
             deviceName.textContent = preset.name.toUpperCase();
             deviceDetails.textContent = preset.details;
-
             radarStatusText.textContent = "⚡ HARDWARE GATEWAY PERIPHERAL LINK ESTABLISHED";
             discoveredDevice.classList.remove("hidden");
-        }, 2200);
+        }, 1200);
+    }
+
+    const btnWifiBack = document.getElementById("btn-wifi-back");
+    const btnWifiConnect = document.getElementById("btn-wifi-connect");
+    const btnWifiScan = document.getElementById("btn-wifi-scan");
+    const wifiHostInput = document.getElementById("wifi-host-input");
+    const wifiScanStatus = document.getElementById("wifi-scan-status");
+    const wifiDeviceList = document.getElementById("wifi-device-list");
+
+    if (btnWifiBack) {
+        btnWifiBack.addEventListener("click", () => {
+            detectionRadar.classList.add("hidden");
+            interfaceSelection.classList.remove("hidden");
+        });
+    }
+
+    async function connectToWifiHost(rawHost) {
+        const host = normalizeHost(rawHost);
+        if (!host) return;
+        if (wifiScanStatus) wifiScanStatus.textContent = `Connecting to http://${host}/api/v1/health ...`;
+        const res = await probeGatewayHealth(host, 2500);
+        if (!res) {
+            if (wifiScanStatus) {
+                const mixedHint = window.location.protocol === "https:"
+                    ? " (Note: HTTPS pages block http:// LAN IPs; use the desktop app or http://127.0.0.1:8000 for LAN WiFi.)"
+                    : "";
+                wifiScanStatus.textContent = `Could not reach ${host}. Ensure the Raspberry Pi backend is running on port 8000 on the same WiFi.${mixedHint}`;
+            }
+            return;
+        }
+
+        gatewayBaseUrl = `http://${res.host}`;
+        activeConnectionData = {
+            icon: "📶",
+            name: `${res.data.appliance || "Raspberry Pi Gateway"} (${res.host})`,
+            details: `Status: ${res.data.status} | ClamAV: ${res.data.clamav} | YARA: ${res.data.yara}`,
+            badge: `📶 WIFI LIVE [${res.host}]`
+        };
+        const wifiPanel = document.getElementById("wifi-connect-panel");
+        if (wifiPanel) wifiPanel.classList.add("hidden");
+        deviceIcon.textContent = activeConnectionData.icon;
+        deviceName.textContent = activeConnectionData.name.toUpperCase();
+        deviceDetails.textContent = activeConnectionData.details;
+        radarStatusText.textContent = "⚡ WIFI GATEWAY CONNECTED";
+        discoveredDevice.classList.remove("hidden");
+    }
+
+    if (btnWifiConnect && wifiHostInput) {
+        btnWifiConnect.addEventListener("click", () => connectToWifiHost(wifiHostInput.value));
+    }
+
+    if (btnWifiScan) {
+        btnWifiScan.addEventListener("click", async () => {
+            if (wifiDeviceList) wifiDeviceList.innerHTML = "";
+            if (wifiScanStatus) wifiScanStatus.textContent = "Scanning common WiFi gateway hosts...";
+
+            const candidates = ["raspberrypi.local:8000", "gateway.local:8000", "127.0.0.1:8000", "localhost:8000"];
+            const currentHost = window.location.hostname;
+            if (/^\d+\.\d+\.\d+\.\d+$/.test(currentHost)) {
+                const prefix = currentHost.split(".").slice(0, 3).join(".");
+                for (let i = 1; i <= 254; i++) {
+                    candidates.push(`${prefix}.${i}:8000`);
+                }
+            }
+
+            const found = [];
+            for (let i = 0; i < candidates.length; i += 25) {
+                const batch = candidates.slice(i, i + 25).map((h) => probeGatewayHealth(h, 900));
+                const results = await Promise.all(batch);
+                results.forEach((r) => { if (r) found.push(r); });
+            }
+
+            if (found.length === 0) {
+                if (wifiScanStatus) wifiScanStatus.textContent = "No gateway auto-detected. Enter your Raspberry Pi IP (e.g. 192.168.1.45:8000) above and click CONNECT.";
+                return;
+            }
+
+            if (wifiScanStatus) wifiScanStatus.textContent = `Found ${found.length} gateway device(s) on your network:`;
+            found.forEach((item) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn-cyber-ghost";
+                btn.style.cssText = "width:100%;text-align:left;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;";
+                btn.innerHTML = `<span>📶 <strong>${item.host}</strong> — ${item.data.appliance || "Gateway"}</span><span style="color:var(--emerald-neon);">CONNECT</span>`;
+                btn.addEventListener("click", () => connectToWifiHost(item.host));
+                if (wifiDeviceList) wifiDeviceList.appendChild(btn);
+            });
+        });
     }
 
     // Open Dashboard Button
@@ -346,6 +507,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 deviceBadge.innerHTML = `<span>${activeConnectionData.badge}</span>`;
             }
             appendLog("success", `[SOCKET LINK] Established hardware communications channel via ${activeConnectionData.name}`);
+        }
+        if (gatewayBaseUrl) {
+            connectWebSocketAndSync(gatewayBaseUrl);
         }
     });
 
