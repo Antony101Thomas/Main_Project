@@ -2164,3 +2164,66 @@ body.light-theme .nav-link:hover {
     color: #111111 !important;
 }
 
+/* Radar SVG Theme (Dark: Light Gray + White + Green | Light: Light Gray + Black + Green) */
+.radar-hud-svg circle[stroke*="0, 240, 255"],
+.radar-hud-svg line[stroke*="0, 240, 255"] {
+    stroke: rgba(255, 255, 255, 0.25) !important;
+}
+.radar-hud-svg circle[stroke*="0, 255, 157"] {
+    stroke: rgba(44, 224, 70, 0.65) !important;
+}
+.radar-hud-svg .rotating-dial-cw polygon {
+    fill: #ffffff !important;
+}
+.radar-hud-svg .radar-sweep-beam line {
+    stroke: #ffffff !important;
+}
+.radar-hud-svg .radar-sweep-beam path {
+    fill: rgba(255, 255, 255, 0.12) !important;
+}
+.radar-hud-svg .pulsing-shield-core polygon:first-child {
+    fill: rgba(255, 255, 255, 0.08) !important;
+    stroke: #ffffff !important;
+}
+.radar-hud-svg .pulsing-shield-core polygon:nth-child(2) {
+    fill: rgba(44, 224, 70, 0.15) !important;
+    stroke: #2ce046 !important;
+}
+.radar-hud-svg .pulsing-shield-core path:nth-child(3) {
+    fill: #2ce046 !important;
+}
+.radar-hud-svg .pulsing-shield-core path:nth-child(4) {
+    stroke: #2ce046 !important;
+}
+
+body.light-theme .radar-hud-svg circle[stroke*="0, 240, 255"],
+body.light-theme .radar-hud-svg line[stroke*="0, 240, 255"] {
+    stroke: rgba(17, 17, 17, 0.28) !important;
+}
+body.light-theme .radar-hud-svg circle[stroke*="0, 255, 157"] {
+    stroke: rgba(17, 17, 17, 0.65) !important;
+}
+body.light-theme .radar-hud-svg .rotating-dial-cw polygon {
+    fill: #111111 !important;
+}
+body.light-theme .radar-hud-svg .radar-sweep-beam line {
+    stroke: #111111 !important;
+}
+body.light-theme .radar-hud-svg .radar-sweep-beam path {
+    fill: rgba(17, 17, 17, 0.12) !important;
+}
+body.light-theme .radar-hud-svg .pulsing-shield-core polygon:first-child {
+    fill: rgba(17, 17, 17, 0.08) !important;
+    stroke: #111111 !important;
+}
+body.light-theme .radar-hud-svg .pulsing-shield-core polygon:nth-child(2) {
+    fill: rgba(22, 158, 45, 0.15) !important;
+    stroke: #169e2d !important;
+}
+body.light-theme .radar-hud-svg .pulsing-shield-core path:nth-child(3) {
+    fill: #169e2d !important;
+}
+body.light-theme .radar-hud-svg .pulsing-shield-core path:nth-child(4) {
+    stroke: #169e2d !important;
+}
+
