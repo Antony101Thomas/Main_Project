@@ -336,7 +336,167 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function formatAuditTime(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts);
+        return Number.isNaN(d.getTime()) ? escapeHtml(ts) : d.toLocaleString();
+    }
+
+    function setAuditDisconnectedState(message = "Connect to Raspberry Pi to load scan reports.") {
+        const badge = document.getElementById("audit-connection-badge");
+        const sessionsBody = document.getElementById("audit-sessions-body");
+        const auditList = document.getElementById("audit-list");
+        const auditCount = document.getElementById("audit-log-count");
+        const detailBox = document.getElementById("audit-session-detail");
+        const detailBody = document.getElementById("audit-detail-body");
+
+        if (badge) badge.textContent = "NOT CONNECTED";
+        if (sessionsBody) {
+            sessionsBody.innerHTML = `<tr><td colspan="8" class="empty-state">${escapeHtml(message)}</td></tr>`;
+        }
+        if (auditList) {
+            auditList.innerHTML = `<div class="empty-state">${escapeHtml(message)}</div>`;
+        }
+        if (auditCount) auditCount.textContent = "0 ENTRIES";
+        if (detailBox) detailBox.classList.add("hidden");
+        if (detailBody) detailBody.innerHTML = "";
+    }
+
+    async function viewSessionFileReport(baseUrl, sessionId) {
+        const detailBox = document.getElementById("audit-session-detail");
+        const detailTitle = document.getElementById("audit-detail-title");
+        const detailBody = document.getElementById("audit-detail-body");
+        if (!baseUrl || !detailBox || !detailBody) return;
+
+        if (detailTitle) detailTitle.textContent = `SESSION FILE REPORT — ${sessionId}`;
+        detailBody.innerHTML = `<tr><td colspan="6" class="empty-state">Loading file report from Raspberry Pi...</td></tr>`;
+        detailBox.classList.remove("hidden");
+
+        try {
+            const resp = await fetch(`${baseUrl}/api/v1/sessions/${encodeURIComponent(sessionId)}/records`);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const records = await resp.json();
+            if (!Array.isArray(records) || records.length === 0) {
+                detailBody.innerHTML = `<tr><td colspan="6" class="empty-state">No file records stored for this session.</td></tr>`;
+                return;
+            }
+            detailBody.innerHTML = records.map((rec) => {
+                const action = String(rec.action_taken || "ALLOW").toUpperCase();
+                const actionClass = action === "BLOCK" ? "block" : action === "QUARANTINE" ? "quarantine" : "allow";
+                return `
+                    <tr>
+                        <td><code>${escapeHtml(rec.file_path)}</code></td>
+                        <td>${escapeHtml(rec.true_mime || "—")}</td>
+                        <td>${escapeHtml(rec.clamav_result || "Clean")}</td>
+                        <td>${escapeHtml(rec.yara_hits || "None")}</td>
+                        <td>${escapeHtml(rec.total_threat_score ?? 0)}</td>
+                        <td><span class="badge-status ${actionClass}">${escapeHtml(action)}</span></td>
+                    </tr>
+                `;
+            }).join("");
+        } catch (_) {
+            detailBody.innerHTML = `<tr><td colspan="6" class="empty-state">Failed to fetch file records from Raspberry Pi.</td></tr>`;
+        }
+    }
+
+    async function loadRaspberryPiAuditReport(baseUrl) {
+        if (!baseUrl) {
+            setAuditDisconnectedState();
+            return;
+        }
+
+        const badge = document.getElementById("audit-connection-badge");
+        const sessionsBody = document.getElementById("audit-sessions-body");
+        const auditList = document.getElementById("audit-list");
+        const auditCount = document.getElementById("audit-log-count");
+        const hostLabel = baseUrl.replace(/^https?:\/\//i, "");
+
+        if (badge) badge.textContent = `LIVE: ${hostLabel}`;
+
+        try {
+            const [sessionsResp, logsResp] = await Promise.all([
+                fetch(`${baseUrl}/api/v1/sessions?limit=20`),
+                fetch(`${baseUrl}/api/v1/audit-logs?limit=50`)
+            ]);
+
+            const sessions = sessionsResp.ok ? await sessionsResp.json() : [];
+            const logs = logsResp.ok ? await logsResp.json() : [];
+
+            const metricSessions = document.getElementById("metric-sessions");
+            if (metricSessions && Array.isArray(sessions)) {
+                metricSessions.textContent = String(sessions.length);
+            }
+
+            if (sessionsBody) {
+                if (!Array.isArray(sessions) || sessions.length === 0) {
+                    sessionsBody.innerHTML = `<tr><td colspan="8" class="empty-state">Connected to Raspberry Pi — no scan sessions recorded yet.</td></tr>`;
+                } else {
+                    sessionsBody.innerHTML = sessions.map((s) => {
+                        const status = String(s.status || "UNKNOWN").toUpperCase();
+                        const threats = Number(s.threats_detected || 0);
+                        const statusClass = threats > 0 ? "block" : status === "COMPLETED" ? "allow" : "quarantine";
+                        return `
+                            <tr>
+                                <td><code>${escapeHtml(s.id)}</code></td>
+                                <td>${escapeHtml(s.device_name || "Removable Media")}</td>
+                                <td>${escapeHtml(s.filesystem_type || "—")}</td>
+                                <td>${escapeHtml(s.files_scanned ?? 0)}</td>
+                                <td>${escapeHtml(threats)}</td>
+                                <td><span class="badge-status ${statusClass}">${escapeHtml(status)}</span></td>
+                                <td>${formatAuditTime(s.completed_at || s.created_at)}</td>
+                                <td><button type="button" class="btn-cyber-ghost btn-view-session-report" data-session-id="${escapeHtml(s.id)}" style="padding:4px 10px;font-size:0.72rem;">VIEW REPORT</button></td>
+                            </tr>
+                        `;
+                    }).join("");
+
+                    sessionsBody.querySelectorAll(".btn-view-session-report").forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            const sid = btn.getAttribute("data-session-id");
+                            if (sid) viewSessionFileReport(baseUrl, sid);
+                        });
+                    });
+                }
+            }
+
+            if (auditList) {
+                if (!Array.isArray(logs) || logs.length === 0) {
+                    auditList.innerHTML = `<div class="empty-state">Connected to Raspberry Pi — no WAL audit log entries recorded yet.</div>`;
+                    if (auditCount) auditCount.textContent = "0 ENTRIES";
+                } else {
+                    if (auditCount) auditCount.textContent = `${logs.length} ${logs.length === 1 ? "ENTRY" : "ENTRIES"}`;
+                    auditList.innerHTML = logs.map((l) => {
+                        const sev = String(l.severity || "INFO").toUpperCase();
+                        const sevStyle = (sev === "CRITICAL" || sev === "ERROR")
+                            ? "background:rgba(255,0,85,0.15);color:var(--crimson-threat);border:1px solid rgba(255,0,85,0.35);"
+                            : sev === "WARNING"
+                            ? "background:rgba(255,183,3,0.15);color:var(--amber-hazard);border:1px solid rgba(255,183,3,0.35);"
+                            : "";
+                        return `
+                            <div class="audit-item">
+                                <span class="badge info" style="${sevStyle}">${escapeHtml(l.event_type || sev)}</span>
+                                <span style="flex:1;">${escapeHtml(l.message || "")}</span>
+                                <small style="font-family:var(--font-mono);opacity:0.7;white-space:nowrap;">${formatAuditTime(l.timestamp)}</small>
+                            </div>
+                        `;
+                    }).join("");
+                }
+            }
+        } catch (_) {
+            setAuditDisconnectedState(`Unable to reach Raspberry Pi at ${hostLabel}.`);
+        }
+    }
+
     function connectWebSocketAndSync(baseUrl) {
+        gatewayBaseUrl = baseUrl;
         if (gatewayWs) {
             try { gatewayWs.close(); } catch (_) {}
         }
@@ -350,6 +510,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 try {
                     const msg = JSON.parse(event.data);
                     appendLog("info", `[PI EVENT: ${msg.type}] ${JSON.stringify(msg.data)}`);
+                    if (msg.type && /scan|audit|complete|policy/i.test(msg.type)) {
+                        loadRaspberryPiAuditReport(gatewayBaseUrl);
+                    }
                 } catch (_) {
                     appendLog("info", `[PI EVENT] ${event.data}`);
                 }
@@ -359,24 +522,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
         } catch (_) {}
 
-        fetch(`${baseUrl}/api/v1/sessions?limit=10`)
-            .then((r) => (r.ok ? r.json() : []))
-            .then((sessions) => {
-                const m = document.getElementById("metric-sessions");
-                if (m && Array.isArray(sessions)) m.textContent = String(sessions.length);
-            })
-            .catch(() => {});
-
-        fetch(`${baseUrl}/api/v1/audit-logs?limit=20`)
-            .then((r) => (r.ok ? r.json() : []))
-            .then((logs) => {
-                const auditList = document.getElementById("audit-list");
-                if (!auditList || !Array.isArray(logs) || logs.length === 0) return;
-                auditList.innerHTML = logs.map((l) =>
-                    `<div class="audit-item"><span class="badge info">${l.event_type || "LOG"}</span> <span>${l.message || ""}</span></div>`
-                ).join("");
-            })
-            .catch(() => {});
+        loadRaspberryPiAuditReport(baseUrl);
     }
 
     function startGatewayConnection(type) {
@@ -495,28 +641,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Open Dashboard Button
-    btnOpenDashboard.addEventListener("click", () => {
-        loginPage.classList.add("hidden");
-        dashboardApp.classList.remove("hidden");
+    if (btnOpenDashboard) {
+        btnOpenDashboard.addEventListener("click", () => {
+            if (loginPage) loginPage.classList.add("hidden");
+            if (dashboardApp) dashboardApp.classList.remove("hidden");
 
-        if (activeConnectionData) {
-            if (deviceBadge) {
-                deviceBadge.innerHTML = `<span>${activeConnectionData.badge}</span>`;
+            if (activeConnectionData) {
+                if (deviceBadge) {
+                    deviceBadge.innerHTML = `<span>${activeConnectionData.badge}</span>`;
+                }
+                appendLog("success", `[SOCKET LINK] Established hardware communications channel via ${activeConnectionData.name}`);
             }
-            appendLog("success", `[SOCKET LINK] Established hardware communications channel via ${activeConnectionData.name}`);
-        }
-        if (gatewayBaseUrl) {
-            connectWebSocketAndSync(gatewayBaseUrl);
-        }
-    });
+            if (gatewayBaseUrl) {
+                connectWebSocketAndSync(gatewayBaseUrl);
+            }
+        });
+    }
 
     // Switch / Reconnect Connection Button
-    btnSwitchDevice.addEventListener("click", () => {
-        dashboardApp.classList.add("hidden");
-        loginPage.classList.remove("hidden");
-        interfaceSelection.classList.remove("hidden");
-        detectionRadar.classList.add("hidden");
-    });
+    if (btnSwitchDevice) {
+        btnSwitchDevice.addEventListener("click", () => {
+            if (dashboardApp) dashboardApp.classList.add("hidden");
+            if (loginPage) loginPage.classList.remove("hidden");
+            if (interfaceSelection) interfaceSelection.classList.remove("hidden");
+            if (detectionRadar) detectionRadar.classList.add("hidden");
+        });
+    }
 
     // Navigation Tab Switching
     navLinks.forEach(link => {
@@ -534,9 +684,28 @@ document.addEventListener("DOMContentLoaded", () => {
             const linkText = link.querySelector(".nav-text") 
                 ? link.querySelector(".nav-text").textContent 
                 : link.textContent.trim();
-            pageTitle.textContent = linkText;
+            if (pageTitle) pageTitle.textContent = linkText;
+
+            if (tabId === "audit") {
+                loadRaspberryPiAuditReport(gatewayBaseUrl);
+            }
         });
     });
+
+    const btnRefreshAudit = document.getElementById("btn-refresh-audit");
+    if (btnRefreshAudit) {
+        btnRefreshAudit.addEventListener("click", () => {
+            loadRaspberryPiAuditReport(gatewayBaseUrl);
+        });
+    }
+
+    const btnCloseAuditDetail = document.getElementById("btn-close-audit-detail");
+    if (btnCloseAuditDetail) {
+        btnCloseAuditDetail.addEventListener("click", () => {
+            const detailBox = document.getElementById("audit-session-detail");
+            if (detailBox) detailBox.classList.add("hidden");
+        });
+    }
 
     // =========================================================================
     // REAL-TIME 9-STAGE CIRCUIT STEPPER & INSPECTION ENGINE
@@ -748,6 +917,7 @@ document.addEventListener("DOMContentLoaded", () => {
             gatewayBaseUrl = null;
             detectedProjectMHost = null;
             setConnectedState(false);
+            setAuditDisconnectedState();
             appendLog("info", "[DISCONNECT] Ejected and disconnected from Project M.");
             return;
         }

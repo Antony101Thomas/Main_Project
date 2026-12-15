@@ -434,16 +434,62 @@
 
             <!-- Audit History Section -->
             <section id="tab-audit" class="tab-content">
+                <div class="cyber-card full-width" style="margin-bottom: 24px;">
+                    <div class="card-title-bar">
+                        <h2>RASPBERRY PI SCAN SESSION REPORTS</h2>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <span class="badge-cyan" id="audit-connection-badge">NOT CONNECTED</span>
+                            <button type="button" id="btn-refresh-audit" class="btn-cyber-ghost" style="padding:6px 14px;font-size:0.78rem;">🔄 REFRESH REPORT</button>
+                        </div>
+                    </div>
+                    <table class="data-table" id="audit-sessions-table">
+                        <thead>
+                            <tr>
+                                <th>SESSION ID</th>
+                                <th>DEVICE</th>
+                                <th>FILESYSTEM</th>
+                                <th>FILES</th>
+                                <th>THREATS</th>
+                                <th>STATUS</th>
+                                <th>TIMESTAMP</th>
+                                <th>REPORT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-sessions-body">
+                            <tr>
+                                <td colspan="8" class="empty-state">Connect to Raspberry Pi to load scan reports.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div id="audit-session-detail" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(0,240,255,0.16);">
+                        <div class="card-title-bar" style="margin-bottom:12px;">
+                            <h3 id="audit-detail-title" style="font-family:var(--font-tactical);font-size:1rem;">SESSION FILE REPORT</h3>
+                            <button type="button" id="btn-close-audit-detail" class="btn-cyber-ghost" style="padding:4px 12px;font-size:0.75rem;">CLOSE</button>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>FILE PATH</th>
+                                    <th>MIME TYPE</th>
+                                    <th>CLAMAV</th>
+                                    <th>YARA</th>
+                                    <th>RISK SCORE</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-detail-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div class="cyber-card full-width">
                     <div class="card-title-bar">
-                        <h2>SQLITE WAL AUDIT LOG HISTORY</h2>
-                        <span class="badge-cyan">INTEGRITY: CRYPTO-SEALED</span>
+                        <h2>SQLITE WAL AUDIT LOG LEDGER</h2>
+                        <span class="badge-cyan" id="audit-log-count">0 ENTRIES</span>
                     </div>
                     <div class="audit-list" id="audit-list">
-                        <div class="audit-item">
-                            <span class="badge info">INIT</span>
-                            <span>[SYSTEM STARTUP] SQLite WAL Audit Ledger Mounted at /var/log/gateway_audit.db</span>
-                        </div>
+                        <div class="empty-state">Connect to Raspberry Pi to load WAL audit logs.</div>
                     </div>
                 </div>
             </section>
