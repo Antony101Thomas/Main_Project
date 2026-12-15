@@ -6,7 +6,7 @@ After=network.target clamav-daemon.service
 Type=simple
 User=root
 WorkingDirectory=/opt/main-project/backend
-ExecStart=/opt/main-project/backend/venv/bin/python -m app.main
+ExecStart=/opt/media-security-gateway/backend/venv/bin/uvicorn app.main:app --host 100.73.116.65 --port 8000
 Restart=always
 RestartSec=5
 
