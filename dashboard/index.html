@@ -12,140 +12,80 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body class="cyber-theme">
-    <!-- Cyber Background Grid & Ambient Particle Glow -->
-    <div class="cyber-grid-overlay"></div>
-    <div class="ambient-glow cyan-orb"></div>
-    <div class="ambient-glow emerald-orb"></div>
 
-
-    <!-- Step 0: High-Tech Cyber Security Access Terminal (hidden: opens straight to Dashboard) -->
-    <div id="login-page" class="login-page-wrapper hidden">
-        <button id="btn-floating-theme-toggle" class="btn-cyber-ghost btn-theme-toggle" style="position:fixed;top:20px;right:24px;z-index:1200;" title="Toggle Light / Dark Mode">
-            <span class="theme-toggle-icon">☀️</span>
-            <span class="theme-toggle-label">LIGHT MODE</span>
-        </button>
-        <div class="cyber-hud-card">
-            <!-- HUD Corner Brackets -->
-            <div class="hud-bracket top-left"></div>
-            <div class="hud-bracket top-right"></div>
-            <div class="hud-bracket bottom-left"></div>
-            <div class="hud-bracket bottom-right"></div>
-
-            <!-- Left Panel: Holographic Cyber Defense Matrix / Radar Core -->
-            <div class="cyber-visual-panel">
-                <div class="cyber-radar-scene">
-                    <svg class="radar-hud-svg" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Outer Range Rings -->
-                        <circle cx="180" cy="180" r="160" stroke="rgba(0, 240, 255, 0.15)" stroke-width="1.5" stroke-dasharray="4 6" />
-                        <circle cx="180" cy="180" r="130" stroke="rgba(0, 240, 255, 0.25)" stroke-width="1" />
-                        <circle cx="180" cy="180" r="95" stroke="rgba(0, 255, 157, 0.3)" stroke-width="1.5" stroke-dasharray="10 5" />
-                        <circle cx="180" cy="180" r="60" stroke="rgba(0, 240, 255, 0.4)" stroke-width="1" />
-
-                        <!-- Crosshair Axes -->
-                        <line x1="180" y1="10" x2="180" y2="350" stroke="rgba(0, 240, 255, 0.18)" stroke-width="1" stroke-dasharray="4 4" />
-                        <line x1="10" y1="180" x2="350" y2="180" stroke="rgba(0, 240, 255, 0.18)" stroke-width="1" stroke-dasharray="4 4" />
-
-                        <!-- Rotating Outer Dial Ring with Graduation Ticks -->
-                        <g class="rotating-dial-cw">
-                            <circle cx="180" cy="180" r="148" stroke="rgba(0, 240, 255, 0.45)" stroke-width="2" stroke-dasharray="12 18 2 18" />
-                            <polygon points="180,24 176,34 184,34" fill="#00f0ff" />
-                            <polygon points="180,336 176,326 184,326" fill="#00f0ff" />
-                            <polygon points="24,180 34,176 34,184" fill="#00f0ff" />
-                            <polygon points="336,180 326,176 326,184" fill="#00f0ff" />
-                        </g>
-
-                        <!-- Counter-Rotating Segmented Arcs -->
-                        <g class="rotating-dial-ccw">
-                            <circle cx="180" cy="180" r="112" stroke="rgba(0, 255, 157, 0.65)" stroke-width="2.5" stroke-dasharray="50 30 15 30" />
-                        </g>
-
-                        <!-- 360-Degree Animated Radar Sweep Beam -->
-                        <g class="radar-sweep-beam">
-                            <path d="M180 180 L330 180 A150 150 0 0 0 286 74 Z" fill="url(#radarGradient)" opacity="0.6" />
-                            <line x1="180" y1="180" x2="330" y2="180" stroke="#00f0ff" stroke-width="2" />
-                        </g>
-
-                        <!-- Central Hexagonal Cyber Shield Core -->
-                        <g class="pulsing-shield-core">
-                            <polygon points="180,140 215,160 215,200 180,220 145,200 145,160" fill="rgba(0, 240, 255, 0.12)" stroke="#00f0ff" stroke-width="2.5" />
-                            <polygon points="180,148 206,163 206,197 180,212 154,197 154,163" fill="rgba(0, 255, 157, 0.15)" stroke="#00ff9d" stroke-width="1.5" />
-                            <!-- Central Lock / Shield Glyph -->
-                            <path d="M174 176 L186 176 C188 176 190 178 190 180 L190 192 C190 194 188 196 186 196 L174 196 C172 196 170 194 170 192 L170 180 C170 178 172 176 174 176 Z" fill="#00ff9d" />
-                            <path d="M173 176 L173 171 C173 167 176 164 180 164 C184 164 187 167 187 171 L187 176" stroke="#00ff9d" stroke-width="2" fill="none" />
-                        </g>
-
-                        <!-- Radar Gradient Definition -->
-                        <defs>
-                            <radialGradient id="radarGradient" cx="180" cy="180" r="160" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.6" />
-                                <stop offset="60%" stop-color="#00f0ff" stop-opacity="0.1" />
-                                <stop offset="100%" stop-color="#00f0ff" stop-opacity="0" />
-                            </radialGradient>
-                        </defs>
-                    </svg>
-                </div>
+    <!-- Gateway Connection Modal (Tailscale / HTTPS / LAN) -->
+    <div id="connect-modal" class="modal-backdrop hidden">
+        <div class="cyber-modal-card">
+            <div class="reset-header">
+                <h3>CONNECT RASPBERRY PI GATEWAY</h3>
+                <button type="button" id="btn-close-connect-modal" class="btn-modal-close" aria-label="Close">&times;</button>
             </div>
+            <p class="reset-description">
+                Enter the Tailscale IP, MagicDNS HTTPS URL, or LAN address of <code>scannerpi</code>.
+            </p>
 
-            <!-- Right Panel: Operator Security Clearance Console -->
-            <div class="cyber-form-panel">
-                <div class="terminal-header">
-                    <div class="terminal-brand-row">
-                        <img src="assets/logo.png" alt="Hardware Security Gateway Logo" class="app-logo-md" />
-                        <div>
-                            <div class="terminal-badge">SECURE ACCESS TERMINAL</div>
-                            <h1 class="cyber-title">OPERATOR CLEARANCE</h1>
-                        </div>
+            <form id="gateway-connect-form">
+                <div class="cyber-input-group">
+                    <label class="cyber-label" for="gateway-endpoint-input">
+                        <span>GATEWAY ENDPOINT URL</span>
+                        <span class="label-status" id="endpoint-scheme-badge">TAILSCALE / LAN</span>
+                    </label>
+                    <div class="input-line-wrapper">
+                        <span class="terminal-prefix">&gt;</span>
+                        <input
+                            type="text"
+                            id="gateway-endpoint-input"
+                            class="cyber-input"
+                            placeholder="http://100.73.116.65:8000 or https://scannerpi.tailnet.ts.net"
+                            autocomplete="off"
+                            required
+                        />
                     </div>
-                    <p class="cyber-subtitle">Hardware-Assisted Removable Media Gateway Interface</p>
+                    <div class="cyber-glow-bar"></div>
                 </div>
 
-                <!-- Protocol Selection Matrix (Wired USB / Encrypted WiFi 6) -->
-                <div id="interface-selection" class="selection-box" style="margin-top:18px;">
-                    <div class="interface-grid" style="grid-template-columns:1fr;gap:12px;">
-                        <button class="cyber-interface-tile" data-type="usb" style="padding:16px 18px;text-align:left;display:flex;align-items:center;gap:14px;">
-                            <div class="icon" style="font-size:1.6rem;margin:0;">🔌</div>
-                            <div style="flex:1;">
-                                <h3 style="margin-bottom:2px;">Wired USB Gateway</h3>
-                                <p style="margin:0;font-size:0.82rem;">Type-A / Type-C OTG Direct Channel • 480 Mbps</p>
-                            </div>
-                        </button>
-
-                        <button class="cyber-interface-tile" data-type="wifi" style="padding:16px 18px;text-align:left;display:flex;align-items:center;gap:14px;">
-                            <div class="icon" style="font-size:1.6rem;margin:0;">📶</div>
-                            <div style="flex:1;">
-                                <h3 style="margin-bottom:2px;">Encrypted WiFi 6</h3>
-                                <p style="margin:0;font-size:0.82rem;">Isolated Gateway LAN / WPA3-SAE • ~4ms Latency</p>
-                            </div>
-                        </button>
+                <div class="cyber-input-group" style="margin-bottom: 14px;">
+                    <label class="cyber-label" for="gateway-token-input">
+                        <span>READ-ONLY API TOKEN (OPTIONAL)</span>
+                        <span class="label-status">BEARER AUTH</span>
+                    </label>
+                    <div class="input-line-wrapper">
+                        <span class="terminal-prefix">#</span>
+                        <input
+                            type="password"
+                            id="gateway-token-input"
+                            class="cyber-input"
+                            placeholder="Leave blank if unauthenticated"
+                            autocomplete="off"
+                        />
                     </div>
+                    <div class="cyber-glow-bar"></div>
                 </div>
 
-                <!-- Interfacing Radar Scan State -->
-                <div id="detection-radar" class="radar-box hidden" style="margin-top:18px;">
-                    <h3 id="radar-status-text" style="font-size:1rem;margin-bottom:6px;">NEGOTIATING PERIPHERAL HANDSHAKE...</h3>
-                    <p class="radar-sub" id="radar-sub-text" style="margin-bottom:14px;">Establishing isolated hardware socket with Raspberry Pi security kernel</p>
-
-                    <!-- Real WiFi Gateway Discovery & Connection Panel -->
-                    <div id="wifi-connect-panel" class="hidden" style="text-align:left;margin-top:10px;">
-                        <div id="wifi-scan-status" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--text-muted);margin-bottom:10px;">Scanning devices on your WiFi...</div>
-                        <div id="wifi-device-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
-                        <button type="button" id="btn-wifi-back" class="btn-cyber-ghost" style="padding:8px 14px;font-size:0.78rem;">BACK</button>
-                    </div>
-
-                    <div id="discovered-device" class="discovered-card hidden" style="padding:14px;">
-                        <div class="discovered-icon" id="device-icon">⚡</div>
-                        <div class="discovered-info">
-                            <h4 id="device-name">HARDWARE SECURITY GATEWAY APPLIANCE</h4>
-                            <p id="device-details">Channel: Active | Udev Listener: Armed | Policy Engine: Ready</p>
-                        </div>
-                        <button id="btn-open-dashboard" class="btn-cyber-laser" style="margin-top:12px;">MOUNT GATEWAY DASHBOARD 🚀</button>
-                    </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                    <button type="button" class="btn-cyber-ghost preset-endpoint-btn" data-url="http://100.73.116.65:8000" style="padding:5px 10px;font-size:0.72rem;">
+                        TAILSCALE IP (100.73.116.65:8000)
+                    </button>
+                    <button type="button" class="btn-cyber-ghost preset-endpoint-btn" data-url="http://127.0.0.1:8000" style="padding:5px 10px;font-size:0.72rem;">
+                        LOCAL TUNNEL (127.0.0.1:8000)
+                    </button>
                 </div>
-            </div>
+
+                <div id="mixed-content-warning" class="cyber-alert error hidden" style="margin-bottom:14px;"></div>
+                <div id="connect-modal-status" class="cyber-alert hidden" style="margin-bottom:14px;"></div>
+
+                <div class="reset-actions">
+                    <button type="submit" id="btn-connect-submit" class="btn-cyber-laser sm">
+                        <span class="btn-text">VERIFY &amp; PAIR</span>
+                        <span class="btn-spinner hidden"></span>
+                    </button>
+                    <button type="button" id="btn-cancel-connect" class="btn-cyber-ghost">CANCEL</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- Step 2: Main Dashboard View -->
+    <!-- Main Dashboard View -->
     <div id="dashboard-app" class="app-container">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
@@ -156,20 +96,21 @@
                     <span class="brand-tag">SECURE APPLIANCE</span>
                 </div>
             </div>
+
             <nav class="nav-menu">
                 <a href="#overview" class="nav-link active" data-tab="overview">
                     <span class="nav-icon">📊</span>
                     <span class="nav-text">TELEMETRY OVERVIEW</span>
                 </a>
-                <a href="#active-scan" class="nav-link" data-tab="active-scan" style="display:none;">
+                <a href="#active-scan" class="nav-link" data-tab="active-scan">
                     <span class="nav-icon">🔍</span>
-                    <span class="nav-text">ACTIVE SCAN PIPELINE</span>
+                    <span class="nav-text">SCAN PIPELINE</span>
                 </a>
-                <a href="#results" class="nav-link" data-tab="results" style="display:none;">
+                <a href="#results" class="nav-link" data-tab="results">
                     <span class="nav-icon">📄</span>
-                    <span class="nav-text">INSPECTION RECORDS</span>
+                    <span class="nav-text">FILE RECORDS</span>
                 </a>
-                <a href="#quarantine" class="nav-link" data-tab="quarantine" style="display:none;">
+                <a href="#quarantine" class="nav-link" data-tab="quarantine">
                     <span class="nav-icon">☣️</span>
                     <span class="nav-text">QUARANTINE VAULT</span>
                 </a>
@@ -177,19 +118,19 @@
                     <span class="nav-icon">📜</span>
                     <span class="nav-text">WAL AUDIT LOGS</span>
                 </a>
-                <a href="#settings" class="nav-link" data-tab="settings" style="display:none;">
+                <a href="#settings" class="nav-link" data-tab="settings">
                     <span class="nav-icon">⚙️</span>
-                    <span class="nav-text">KERNEL PARAMETERS</span>
+                    <span class="nav-text">KERNEL SPECS</span>
                 </a>
             </nav>
 
             <div class="system-status" style="flex-direction:column;align-items:stretch;gap:10px;">
                 <div style="display:flex;align-items:center;gap:8px;">
-                    <span class="status-beacon online"></span>
-                    <span id="sidebar-conn-status" style="font-size:0.72rem;">SYSTEM: <strong>ARMED // ONLINE</strong></span>
+                    <span id="sidebar-beacon" class="status-beacon"></span>
+                    <span id="sidebar-conn-status" style="font-size:0.72rem;">LINK: <strong>STANDBY</strong></span>
                 </div>
                 <button id="btn-scan-project-m" class="btn-cyber-laser" style="width:100%;padding:9px 10px;font-size:0.7rem;">
-                    🔍 START SCANNING
+                    🔗 CONNECT PI
                 </button>
             </div>
         </aside>
@@ -201,23 +142,16 @@
                     <h1 id="page-title">TELEMETRY OVERVIEW</h1>
                 </div>
                 <div class="top-bar-actions">
+                    <span id="device-badge" class="badge-cyan">NO GATEWAY LINKED</span>
+                    <button id="btn-run-demo" class="btn-cyber-ghost" title="Simulate 9-Stage Scan Locally">
+                        ▶ SIMULATE SCAN
+                    </button>
                     <button id="btn-theme-toggle" class="btn-cyber-ghost btn-theme-toggle" title="Toggle Light / Dark Mode">
                         <span class="theme-icon">☀️</span>
                         <span class="theme-text">LIGHT</span>
                     </button>
                 </div>
             </header>
-
-            <!-- Project M Pair Request Banner -->
-            <div id="project-m-pair-banner" class="hidden" style="margin-bottom:18px;padding:14px 18px;border:1px solid var(--emerald-neon);background:var(--emerald-subtle);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                <div style="font-family:var(--font-mono);font-size:0.82rem;">
-                    <strong style="color:var(--emerald-neon);">[PAIR REQUEST]</strong> <span id="project-m-pair-text">Project M detected!</span>
-                </div>
-                <div style="display:flex;gap:8px;">
-                    <button type="button" id="btn-accept-pair" class="btn-cyber-laser" style="width:auto;padding:6px 14px;font-size:0.72rem;">PAIR DEVICE</button>
-                    <button type="button" id="btn-dismiss-pair" class="btn-cyber-ghost" style="padding:6px 12px;font-size:0.72rem;">DISMISS</button>
-                </div>
-            </div>
 
             <!-- Overview Section -->
             <section id="tab-overview" class="tab-content active">
@@ -243,7 +177,7 @@
                             <tbody id="explorer-table-body">
                                 <tr>
                                     <td colspan="4" class="text-center" style="padding:26px 12px;color:var(--text-muted);">
-                                        No removable media mounted. Connect Project M to inspect folders and files (read-only).
+                                        No removable media mounted. Click <strong>CONNECT PI</strong> to link <code>scannerpi</code> or run a local simulation.
                                     </td>
                                 </tr>
                             </tbody>
@@ -251,6 +185,20 @@
                     </div>
                     <div id="explorer-readonly-note" style="margin-top:10px;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);flex-shrink:0;">
                         🔒 Read-only inspection: files and folders are listed for verification only and cannot be opened.
+                    </div>
+                </div>
+
+                <!-- Live Telemetry Stream Strip -->
+                <div class="cyber-card full-width telemetry-strip-card">
+                    <div class="card-title-bar" style="margin-bottom:8px;">
+                        <div class="title-with-beacon">
+                            <h2 style="font-size:0.95rem;">GATEWAY TELEMETRY LOG</h2>
+                            <span id="ws-live-badge" class="pulse-indicator-live">IDLE</span>
+                        </div>
+                        <button type="button" id="btn-clear-log" class="btn-cyber-ghost" style="padding:3px 10px;font-size:0.68rem;">CLEAR</button>
+                    </div>
+                    <div id="event-log" class="event-log event-log-compact">
+                        <div class="log-entry info">[READY] Dashboard initialized. Connect to scannerpi (100.73.116.65:8000) or run a local scan simulation.</div>
                     </div>
                 </div>
 
@@ -269,11 +217,11 @@
                     <div class="cyber-metric-pod metric-files">
                         <div class="metric-header">
                             <span class="metric-icon-wrap emerald">🛡️</span>
-                            <span class="metric-badge emerald">VERIFIED SAFE</span>
+                            <span class="metric-badge emerald">VERIFIED</span>
                         </div>
                         <h3>INSPECTED OBJECTS</h3>
                         <p class="metric-value" id="metric-files">0</p>
-                        <span class="metric-sub">9-stage heuristics</span>
+                        <span class="metric-sub">Total objects scanned</span>
                     </div>
 
                     <div class="cyber-metric-pod metric-quarantine">
@@ -283,7 +231,7 @@
                         </div>
                         <h3>QUARANTINE VAULT</h3>
                         <p class="metric-value" id="metric-quarantine">0</p>
-                        <span class="metric-sub">Isolated SSD</span>
+                        <span class="metric-sub">Isolated artifacts</span>
                     </div>
 
                     <div class="cyber-metric-pod metric-blocked">
@@ -304,7 +252,7 @@
                     <div class="card-title-bar">
                         <div class="scan-header-left">
                             <h2>REAL-TIME 9-STAGE INSPECTION PIPELINE</h2>
-                            <span class="pipeline-channel">INSPECTION WORKSPACE: /mnt/overlay_tmp/session_9041</span>
+                            <span class="pipeline-channel" id="pipeline-workspace-label">INSPECTION WORKSPACE: /mnt/staging/active</span>
                         </div>
                         <span id="scan-badge" class="scan-state-badge idle">STATUS: IDLE</span>
                     </div>
@@ -316,7 +264,6 @@
                     </div>
                     <p id="scan-status-text">Idle - Awaiting removable media insertion</p>
 
-                    <!-- Interactive 9-Stage Circuit Stepper -->
                     <div class="pipeline-stepper-title">
                         <h3>TACTICAL PIPELINE EXECUTION CIRCUIT</h3>
                         <p class="text-sub">Real-time state tracking across all 9 hardware inspection phases</p>
@@ -337,13 +284,13 @@
 
                         <div class="stage-node" id="stage-node-3" data-stage="3">
                             <div class="node-circle">03</div>
-                            <div class="node-label">QUOTA CHECK</div>
+                            <div class="node-label">STAGING COPY</div>
                         </div>
                         <div class="stage-connector" id="connector-3"></div>
 
                         <div class="stage-node" id="stage-node-4" data-stage="4">
                             <div class="node-circle">04</div>
-                            <div class="node-label">RUST SHA256</div>
+                            <div class="node-label">SHA-256 / LMDB</div>
                         </div>
                         <div class="stage-connector" id="connector-4"></div>
 
@@ -367,7 +314,7 @@
 
                         <div class="stage-node" id="stage-node-8" data-stage="8">
                             <div class="node-circle">08</div>
-                            <div class="node-label">POLICY TTS</div>
+                            <div class="node-label">POLICY VERDICT</div>
                         </div>
                         <div class="stage-connector" id="connector-8"></div>
 
@@ -383,7 +330,7 @@
             <section id="tab-results" class="tab-content">
                 <div class="cyber-card full-width">
                     <div class="card-title-bar">
-                        <h2>FILE INSPECTION & VERIFICATION RECORDS</h2>
+                        <h2>FILE INSPECTION &amp; VERIFICATION RECORDS</h2>
                         <span class="badge-cyan">PIPELINE AUDIT DISK: LIVE</span>
                     </div>
                     <table class="data-table">
@@ -399,7 +346,7 @@
                         </thead>
                         <tbody id="results-table-body">
                             <tr>
-                                <td colspan="6" class="text-center">No scan records available. Insert removable media or trigger "Execute 9-Stage Scan".</td>
+                                <td colspan="6" class="text-center">No scan records available. Connect Raspberry Pi or click "Simulate Scan".</td>
                             </tr>
                         </tbody>
                     </table>
@@ -411,7 +358,7 @@
                 <div class="cyber-card full-width">
                     <div class="card-title-bar">
                         <h2>☣️ ISOLATED QUARANTINE VAULT</h2>
-                        <span class="badge-amber">STORAGE: /mnt/quarantine [ISOLATED SSD]</span>
+                        <span class="badge-amber">STORAGE: /var/lib/media-gateway/quarantine</span>
                     </div>
                     <p class="text-sub">Malicious artifacts and policy violations are physically isolated in a sandbox repository.</p>
                     <table class="data-table">
@@ -462,7 +409,7 @@
                         </tbody>
                     </table>
 
-                    <div id="audit-session-detail" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(0,240,255,0.16);">
+                    <div id="audit-session-detail" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(44,224,70,0.2);">
                         <div class="card-title-bar" style="margin-bottom:12px;">
                             <h3 id="audit-detail-title" style="font-family:var(--font-tactical);font-size:1rem;">SESSION FILE REPORT</h3>
                             <button type="button" id="btn-close-audit-detail" class="btn-cyber-ghost" style="padding:4px 12px;font-size:0.75rem;">CLOSE</button>
@@ -494,8 +441,8 @@
                 </div>
             </section>
 
-            <!-- Settings Section (hidden) -->
-            <section id="tab-settings" class="tab-content" style="display:none;">
+            <!-- Settings / Architecture Specs Section -->
+            <section id="tab-settings" class="tab-content">
                 <div class="cyber-card full-width">
                     <div class="card-title-bar">
                         <h2>⚙️ HARDWARE SECURITY GATEWAY ARCHITECTURE</h2>
@@ -504,27 +451,27 @@
                     <div class="settings-grid">
                         <div class="setting-item">
                             <label>HARDWARE PLATFORM</label>
-                            <span class="status-active">Raspberry Pi 5 (BCM2712 / Cortex-A76)</span>
+                            <span class="status-active">Raspberry Pi 4 Model B (scannerpi)</span>
                         </div>
                         <div class="setting-item">
                             <label>MEDIA MOUNT PROTECTION</label>
                             <span class="status-active">Read-Only (ro,nosuid,nodev,noexec)</span>
                         </div>
                         <div class="setting-item">
-                            <label>ISOLATION WORKSPACE</label>
-                            <span class="status-active">OverlayFS + RAM tmpfs (/mnt/overlay_tmp)</span>
+                            <label>SANDBOX ISOLATION</label>
+                            <span class="status-active">Rootless Podman (--network none, cap-drop ALL)</span>
                         </div>
                         <div class="setting-item">
-                            <label>HASHING & STRUCTURE ENGINE</label>
-                            <span class="status-active">Native Rust Core + SHA-256</span>
+                            <label>HASH CACHE &amp; DEDUP</label>
+                            <span class="status-active">Single-Pass SHA-256 + LMDB Lookup</span>
                         </div>
                         <div class="setting-item">
                             <label>HEURISTIC SIGNATURES</label>
-                            <span class="status-active">ClamAV Daemon + Custom YARA Rule Base</span>
+                            <span class="status-active">ClamAV Daemon (clamd.sock) + YARA Rules</span>
                         </div>
                         <div class="setting-item">
                             <label>AUDIT PERSISTENCE</label>
-                            <span class="status-active">SQLite (WAL Mode) with fsync()</span>
+                            <span class="status-active">SQLite (WAL Mode) + Tailscale Mesh</span>
                         </div>
                     </div>
                 </div>

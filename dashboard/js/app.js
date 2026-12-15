@@ -1,81 +1,33 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // UI Containers
-    const loginPage = document.getElementById("login-page");
-    const landingPage = document.getElementById("landing-page");
-    const dashboardApp = document.getElementById("dashboard-app");
-    const interfaceSelection = document.getElementById("interface-selection");
-    const detectionRadar = document.getElementById("detection-radar");
-    const radarStatusText = document.getElementById("radar-status-text");
-    const discoveredDevice = document.getElementById("discovered-device");
-    const deviceIcon = document.getElementById("device-icon");
-    const deviceName = document.getElementById("device-name");
-    const deviceDetails = document.getElementById("device-details");
-    const btnOpenDashboard = document.getElementById("btn-open-dashboard");
-    const btnSwitchDevice = document.getElementById("btn-switch-device");
-    const btnRunDemo = document.getElementById("btn-run-demo");
-    const deviceBadge = document.getElementById("device-badge");
+    const STORAGE_KEYS = {
+        theme: "gateway-cyber-theme",
+        endpoint: "gateway-pi-endpoint",
+        token: "gateway-pi-token"
+    };
 
-    // Login Form Elements
-    const loginForm = document.getElementById("login-form");
-    const loginEmail = document.getElementById("login-email");
-    const loginPassword = document.getElementById("login-password");
-    const emailValidIcon = document.getElementById("email-valid-icon");
-    const emailStatusLabel = document.getElementById("email-status-label");
-    const btnTogglePassword = document.getElementById("btn-toggle-password");
-    const eyeIcon = document.getElementById("eye-icon");
-    const btnLoginSubmit = document.getElementById("btn-login-submit");
-    const loginAlert = document.getElementById("login-alert");
-    const btnAutofillCreds = document.getElementById("btn-autofill-creds");
-    const linkForgotPassword = document.getElementById("link-forgot-password");
+    const DEFAULT_PI_ENDPOINT = "http://100.73.116.65:8000";
 
-    // Password Reset Modal Elements
-    const resetModal = document.getElementById("reset-modal");
-    const btnCloseResetModal = document.getElementById("btn-close-reset-modal");
-    const btnCancelReset = document.getElementById("btn-cancel-reset");
-    const btnSendResetPin = document.getElementById("btn-send-reset-pin");
-    const resetEmail = document.getElementById("reset-email");
-    const resetStatus = document.getElementById("reset-status");
-
-    // Session Management Elements
-    const btnLockSession = document.getElementById("btn-lock-session");
-    const btnAdminLogout = document.getElementById("btn-admin-logout");
-    const btnSidebarLogout = document.getElementById("btn-sidebar-logout");
-    const sidebarUserEmail = document.getElementById("sidebar-user-email");
-
-    // Nav Links & Tabs
-    const navLinks = document.querySelectorAll(".nav-link");
-    const tabContents = document.querySelectorAll(".tab-content");
-    const pageTitle = document.getElementById("page-title");
-
-    let currentSelectedType = "usb";
-    let activeConnectionData = null;
+    // State
+    let gatewayBaseUrl = null;
+    let gatewayToken = "";
+    let gatewayWs = null;
+    let isDemoRunning = false;
 
     // =========================================================================
-    // THEME MANAGEMENT (LIGHT / DARK CYBER HUD)
+    // THEME MANAGEMENT (NOIR / IVORY)
     // =========================================================================
 
-    const btnFloatingThemeToggle = document.getElementById("btn-floating-theme-toggle");
     const btnThemeToggle = document.getElementById("btn-theme-toggle");
-
-    let currentTheme = localStorage.getItem("gateway-cyber-theme") || "dark";
+    let currentTheme = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
 
     function applyTheme(theme) {
         currentTheme = theme;
-        localStorage.setItem("gateway-cyber-theme", theme);
+        localStorage.setItem(STORAGE_KEYS.theme, theme);
 
         const isLight = theme === "light";
         document.body.classList.toggle("light-theme", isLight);
         document.documentElement.setAttribute("data-theme", theme);
 
-        // Update floating toggle button
-        if (btnFloatingThemeToggle) {
-            const icon = btnFloatingThemeToggle.querySelector(".theme-toggle-icon");
-            const label = btnFloatingThemeToggle.querySelector(".theme-toggle-label");
-            if (icon) icon.textContent = isLight ? "🌙" : "☀️";
-            if (label) label.textContent = isLight ? "DARK MODE" : "LIGHT MODE";
-        }
-
-        // Update header toggle button
         if (btnThemeToggle) {
             const icon = btnThemeToggle.querySelector(".theme-icon");
             const label = btnThemeToggle.querySelector(".theme-text");
@@ -84,257 +36,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function toggleTheme() {
-        applyTheme(currentTheme === "dark" ? "light" : "dark");
-    }
-
-    if (btnFloatingThemeToggle) {
-        btnFloatingThemeToggle.addEventListener("click", toggleTheme);
-    }
     if (btnThemeToggle) {
-        btnThemeToggle.addEventListener("click", toggleTheme);
+        btnThemeToggle.addEventListener("click", () => {
+            applyTheme(currentTheme === "dark" ? "light" : "dark");
+        });
     }
-
-    // Apply saved theme on initial load
     applyTheme(currentTheme);
 
     // =========================================================================
-    // CYBER ACCESS CLEARANCE & AUTHENTICATION
+    // HELPERS & SCHEMA NORMALIZERS
     // =========================================================================
-
-    function isValidEmail(val) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
-    }
-
-    // Real-time Email Validation with Holographic Badge Update
-    if (loginEmail && emailValidIcon) {
-        const checkEmailInput = () => {
-            if (isValidEmail(loginEmail.value)) {
-                emailValidIcon.classList.remove("hidden");
-                if (emailStatusLabel) {
-                    emailStatusLabel.textContent = "IDENTITY VALIDATED";
-                    emailStatusLabel.style.color = "var(--emerald-neon)";
-                }
-            } else {
-                emailValidIcon.classList.add("hidden");
-                if (emailStatusLabel) {
-                    emailStatusLabel.textContent = "AWAITING CREDENTIAL";
-                    emailStatusLabel.style.color = "var(--cyan-neon)";
-                }
-            }
-        };
-
-        loginEmail.addEventListener("input", checkEmailInput);
-        // Initial check if pre-filled
-        checkEmailInput();
-    }
-
-    // Toggle Password Visibility with Morphing Cyber Eye Icon
-    let isPasswordRevealed = false;
-    if (btnTogglePassword && loginPassword && eyeIcon) {
-        btnTogglePassword.addEventListener("click", () => {
-            isPasswordRevealed = !isPasswordRevealed;
-            loginPassword.type = isPasswordRevealed ? "text" : "password";
-
-            if (isPasswordRevealed) {
-                // Eye-Off Icon
-                eyeIcon.innerHTML = `
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                `;
-                btnTogglePassword.style.color = "var(--cyan-neon)";
-            } else {
-                // Normal Eye Icon
-                eyeIcon.innerHTML = `
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                `;
-                btnTogglePassword.style.color = "var(--text-dim)";
-            }
-        });
-    }
-
-    // Demo Autofill Button with Feedback
-    if (btnAutofillCreds && loginEmail && loginPassword) {
-        btnAutofillCreds.addEventListener("click", () => {
-            loginEmail.value = "admin@gateway.sec";
-            loginPassword.value = "admin123";
-            if (emailValidIcon) emailValidIcon.classList.remove("hidden");
-            if (emailStatusLabel) {
-                emailStatusLabel.textContent = "DEMO PRESET LOADED";
-                emailStatusLabel.style.color = "var(--emerald-neon)";
-            }
-            showLoginAlert("success", "[SYSTEM] Demo security clearance loaded. Initialize access to proceed.");
-        });
-    }
-
-    function showLoginAlert(type, message) {
-        if (!loginAlert) return;
-        loginAlert.className = `cyber-alert ${type}`;
-        loginAlert.textContent = message;
-        loginAlert.classList.remove("hidden");
-    }
-
-    // Login Form Submit Handling
-    if (loginForm) {
-        loginForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const email = loginEmail.value.trim();
-            const password = loginPassword.value;
-
-            if (!isValidEmail(email)) {
-                showLoginAlert("error", "[ERROR 401] Invalid operator format. Verification aborted.");
-                loginEmail.focus();
-                return;
-            }
-
-            if (!password || password.length < 4) {
-                showLoginAlert("error", "[ERROR 403] Security token length insufficient (min 4 characters required).");
-                loginPassword.focus();
-                return;
-            }
-
-            // Interactive Button Loading State
-            btnLoginSubmit.disabled = true;
-            const btnText = btnLoginSubmit.querySelector(".btn-text");
-            const btnSpinner = btnLoginSubmit.querySelector(".btn-spinner");
-            if (btnText) btnText.textContent = "VERIFYING CRYPTOGRAPHIC TOKEN...";
-            if (btnSpinner) btnSpinner.classList.remove("hidden");
-
-            // Simulate verification delay
-            setTimeout(() => {
-                if (btnText) btnText.textContent = "INITIALIZE GATEWAY ACCESS";
-                if (btnSpinner) btnSpinner.classList.add("hidden");
-                btnLoginSubmit.disabled = false;
-
-                // Update session state in dashboard
-                if (sidebarUserEmail) {
-                    sidebarUserEmail.textContent = email;
-                }
-
-                showLoginAlert("success", "[CLEARED] Clearance Level 4 Verified. Mounting peripheral bus...");
-
-                // Smooth fade-out and transition to Gateway Connection screen
-                setTimeout(() => {
-                    loginPage.classList.add("fade-out");
-                    setTimeout(() => {
-                        loginPage.classList.add("hidden");
-                        landingPage.classList.remove("hidden");
-                        loginAlert.classList.add("hidden");
-                    }, 450);
-                }, 500);
-            }, 850);
-        });
-    }
-
-    // Forgot Password Modal Handlers
-    if (linkForgotPassword && resetModal) {
-        linkForgotPassword.addEventListener("click", (e) => {
-            e.preventDefault();
-            resetModal.classList.remove("hidden");
-            if (resetStatus) resetStatus.classList.add("hidden");
-        });
-
-        const hideResetModal = () => {
-            resetModal.classList.add("hidden");
-        };
-
-        if (btnCloseResetModal) btnCloseResetModal.addEventListener("click", hideResetModal);
-        if (btnCancelReset) btnCancelReset.addEventListener("click", hideResetModal);
-
-        resetModal.addEventListener("click", (e) => {
-            if (e.target === resetModal) hideResetModal();
-        });
-
-        if (btnSendResetPin && resetEmail && resetStatus) {
-            btnSendResetPin.addEventListener("click", () => {
-                const email = resetEmail.value.trim();
-                if (!isValidEmail(email)) {
-                    resetStatus.className = "reset-status error";
-                    resetStatus.textContent = "[ALERT] Invalid operator identifier.";
-                    resetStatus.classList.remove("hidden");
-                    return;
-                }
-
-                btnSendResetPin.disabled = true;
-                btnSendResetPin.textContent = "GENERATING TOKEN...";
-
-                setTimeout(() => {
-                    btnSendResetPin.disabled = false;
-                    btnSendResetPin.textContent = "GENERATE OVERRIDE TOKEN";
-                    resetStatus.className = "reset-status success";
-                    resetStatus.innerHTML = `Isolated override token issued for <strong>${email}</strong>: <code>#AUTH-TOKEN-7729</code>`;
-                    resetStatus.classList.remove("hidden");
-                }, 750);
-            });
-        }
-    }
-
-    // Session Locking / Logout Handler
-    function lockGatewaySession() {
-        dashboardApp.classList.add("hidden");
-        loginPage.classList.remove("hidden");
-        loginPage.classList.remove("fade-out");
-        interfaceSelection.classList.remove("hidden");
-        detectionRadar.classList.add("hidden");
-    }
-
-    if (btnLockSession) btnLockSession.addEventListener("click", lockGatewaySession);
-    if (btnAdminLogout) btnAdminLogout.addEventListener("click", lockGatewaySession);
-    if (btnSidebarLogout) btnSidebarLogout.addEventListener("click", lockGatewaySession);
-
-    // =========================================================================
-    // PERIPHERAL PROTOCOL INTERFACING
-    // =========================================================================
-
-    const connectionPresets = {
-        usb: {
-            icon: "🔌",
-            name: "Wired USB Direct Channel (USB-A / USB-C)",
-            details: "Protocol: OTG Direct Bus | Transfer: High-Speed 480 Mbps | Jitter: < 1ms",
-            badge: "⚡ WIRED USB GATEWAY [480 Mbps]"
-        },
-        wifi: {
-            icon: "📶",
-            name: "Encrypted WiFi-6 Network Channel",
-            details: "Protocol: 802.11ax / WPA3-SAE Hardware Handshake | Band: 5 GHz | Latency: 4ms",
-            badge: "📶 ENCRYPTED WIFI-6 [WPA3-SAE]"
-        }
-    };
-
-    // Handle Interface Card Click
-    const interfaceCards = document.querySelectorAll(".cyber-interface-tile");
-    interfaceCards.forEach(card => {
-        card.addEventListener("click", () => {
-            currentSelectedType = card.getAttribute("data-type");
-            startGatewayConnection(currentSelectedType);
-        });
-    });
-
-    let gatewayBaseUrl = null;
-    let gatewayWs = null;
-
-    function normalizeHost(raw) {
-        let host = (raw || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
-        if (!host) return "";
-        if (!host.includes(":")) host += ":8000";
-        return host;
-    }
-
-    async function probeGatewayHealth(host, timeoutMs = 1500) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-            const resp = await fetch(`http://${host}/api/v1/health`, { signal: controller.signal });
-            if (!resp.ok) return null;
-            const data = await resp.json();
-            return { host, data };
-        } catch (_) {
-            return null;
-        } finally {
-            clearTimeout(timer);
-        }
-    }
 
     function escapeHtml(str) {
         return String(str ?? "")
@@ -349,6 +60,190 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!ts) return "—";
         const d = new Date(ts);
         return Number.isNaN(d.getTime()) ? escapeHtml(ts) : d.toLocaleString();
+    }
+
+    function formatBytes(bytes) {
+        const num = Number(bytes);
+        if (!Number.isFinite(num) || num < 0) return String(bytes || "—");
+        if (num < 1024) return `${num} B`;
+        if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} KB`;
+        if (num < 1024 * 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(1)} MB`;
+        return `${(num / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function normalizeEndpointUrl(raw) {
+        let val = (raw || "").trim().replace(/\/+$/, "");
+        if (!val) return "";
+        if (!/^https?:\/\//i.test(val)) {
+            val = `http://${val}`;
+        }
+        return val;
+    }
+
+    function buildHeaders(extra = {}) {
+        const headers = { ...extra };
+        if (gatewayToken) {
+            headers["Authorization"] = `Bearer ${gatewayToken}`;
+        }
+        return headers;
+    }
+
+    async function apiFetch(path, options = {}, timeoutMs = 4000) {
+        if (!gatewayBaseUrl) throw new Error("Gateway not connected");
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const resp = await fetch(`${gatewayBaseUrl}${path}`, {
+                ...options,
+                headers: buildHeaders(options.headers || {}),
+                signal: controller.signal
+            });
+            return resp;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    // Normalize file record across prototype and media-security-gateway schemas
+    function normalizeFileRecord(raw) {
+        const path = raw.file_path || raw.rel_path || raw.path || "unknown";
+        const action = String(raw.action_taken || raw.verdict || raw.decision || "ALLOW").toUpperCase();
+        const score = Number(raw.total_threat_score ?? raw.risk_score ?? raw.score ?? 0);
+        const clamav = raw.clamav_result || raw.clamav_verdict || (action === "BLOCK" ? "Signature Match" : "Clean");
+        const yara = Array.isArray(raw.yara_hits)
+            ? (raw.yara_hits.join(", ") || "None")
+            : (raw.yara_hits || raw.yara_matches || "None");
+        const reason = raw.reason || (clamav !== "Clean" ? clamav : yara !== "None" ? `YARA: ${yara}` : "Policy Threshold");
+
+        return {
+            path,
+            name: path.split("/").pop() || path,
+            size: typeof raw.file_size === "number" ? formatBytes(raw.file_size) : (raw.file_size || raw.size || "—"),
+            sha256: raw.sha256 || raw.hash || "—",
+            mime: raw.true_mime || raw.mime_type || raw.type || "application/octet-stream",
+            score,
+            clamav,
+            yara,
+            action,
+            reason
+        };
+    }
+
+    function appendLog(type, message) {
+        const logContainer = document.getElementById("event-log");
+        if (!logContainer) return;
+        const entry = document.createElement("div");
+        entry.className = `log-entry ${type}`;
+        entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+        logContainer.appendChild(entry);
+        logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    const btnClearLog = document.getElementById("btn-clear-log");
+    if (btnClearLog) {
+        btnClearLog.addEventListener("click", () => {
+            const logContainer = document.getElementById("event-log");
+            if (logContainer) logContainer.innerHTML = "";
+        });
+    }
+
+    // =========================================================================
+    // RENDERING: EXPLORER, TABLES, METRICS & AUDIT
+    // =========================================================================
+
+    function renderFileRecordsEverywhere(rawRecords, sourceLabel = "/mnt/source_ro") {
+        const records = (Array.isArray(rawRecords) ? rawRecords : []).map(normalizeFileRecord);
+
+        const explorerPath = document.getElementById("explorer-path");
+        const explorerBody = document.getElementById("explorer-table-body");
+        const resultsBody = document.getElementById("results-table-body");
+        const quarantineBody = document.getElementById("quarantine-table-body");
+
+        if (explorerPath) explorerPath.textContent = sourceLabel;
+
+        if (records.length === 0) {
+            if (explorerBody) {
+                explorerBody.innerHTML = `<tr><td colspan="4" class="text-center" style="padding:26px 12px;color:var(--text-muted);">No files recorded in active session.</td></tr>`;
+            }
+            if (resultsBody) {
+                resultsBody.innerHTML = `<tr><td colspan="6" class="text-center">No scan records available.</td></tr>`;
+            }
+            if (quarantineBody) {
+                quarantineBody.innerHTML = `<tr><td colspan="4" class="text-center">Quarantine vault is currently clean.</td></tr>`;
+            }
+            return;
+        }
+
+        // 1. Hardware File Explorer (Read-Only Overview Table)
+        if (explorerBody) {
+            explorerBody.innerHTML = records.map((rec) => {
+                const dotClass = rec.action === "BLOCK" ? "red" : rec.action === "QUARANTINE" ? "orange" : "green";
+                const badgeClass = rec.action === "BLOCK" ? "block" : rec.action === "QUARANTINE" ? "quarantine" : "allow";
+                return `
+                    <tr>
+                        <td>
+                            <div class="explorer-item-cell" title="${escapeHtml(rec.path)}">
+                                <span class="status-dot ${dotClass}"></span>
+                                <code>${escapeHtml(rec.path)}</code>
+                            </div>
+                        </td>
+                        <td>${escapeHtml(rec.mime)}</td>
+                        <td>${escapeHtml(rec.size)}</td>
+                        <td><span class="badge-status ${badgeClass}">${escapeHtml(rec.action)}</span></td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // 2. Full Inspection Records Tab
+        if (resultsBody) {
+            resultsBody.innerHTML = records.map((rec) => {
+                const badgeClass = rec.action === "BLOCK" ? "block" : rec.action === "QUARANTINE" ? "quarantine" : "allow";
+                const shortHash = rec.sha256.length > 16 ? `${rec.sha256.substring(0, 16)}...` : rec.sha256;
+                return `
+                    <tr>
+                        <td><code>${escapeHtml(rec.path)}</code></td>
+                        <td>${escapeHtml(rec.size)}</td>
+                        <td><code>${escapeHtml(shortHash)}</code></td>
+                        <td>${escapeHtml(rec.mime)}</td>
+                        <td><strong>${escapeHtml(rec.score)}/100</strong></td>
+                        <td><span class="badge-status ${badgeClass}">${escapeHtml(rec.action)}</span></td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // 3. Quarantine & Blocked Vault Tab
+        const isolated = records.filter((r) => r.action === "QUARANTINE" || r.action === "BLOCK");
+        if (quarantineBody) {
+            if (isolated.length === 0) {
+                quarantineBody.innerHTML = `<tr><td colspan="4" class="text-center">Quarantine vault is currently clean. No active threats isolated.</td></tr>`;
+            } else {
+                quarantineBody.innerHTML = isolated.map((rec) => {
+                    const hashPrefix = rec.sha256 !== "—" ? rec.sha256.substring(0, 12) : "isolated";
+                    return `
+                        <tr>
+                            <td><code>${escapeHtml(rec.name)}</code></td>
+                            <td>${escapeHtml(rec.reason)}</td>
+                            <td><strong>${escapeHtml(rec.score)}</strong></td>
+                            <td><code>/var/lib/media-gateway/quarantine/${escapeHtml(hashPrefix)}_${escapeHtml(rec.name)}</code></td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+        }
+    }
+
+    function updateMetricPods({ sessions = 0, files = 0, quarantined = 0, blocked = 0 }) {
+        const elSessions = document.getElementById("metric-sessions");
+        const elFiles = document.getElementById("metric-files");
+        const elQuarantine = document.getElementById("metric-quarantine");
+        const elBlocked = document.getElementById("metric-blocked");
+
+        if (elSessions) elSessions.textContent = String(sessions);
+        if (elFiles) elFiles.textContent = String(files);
+        if (elQuarantine) elQuarantine.textContent = String(quarantined);
+        if (elBlocked) elBlocked.textContent = String(blocked);
     }
 
     function setAuditDisconnectedState(message = "Connect to Raspberry Pi to load scan reports.") {
@@ -371,35 +266,36 @@ document.addEventListener("DOMContentLoaded", () => {
         if (detailBody) detailBody.innerHTML = "";
     }
 
-    async function viewSessionFileReport(baseUrl, sessionId) {
+    async function viewSessionFileReport(sessionId) {
         const detailBox = document.getElementById("audit-session-detail");
         const detailTitle = document.getElementById("audit-detail-title");
         const detailBody = document.getElementById("audit-detail-body");
-        if (!baseUrl || !detailBox || !detailBody) return;
+        if (!gatewayBaseUrl || !detailBox || !detailBody) return;
 
         if (detailTitle) detailTitle.textContent = `SESSION FILE REPORT — ${sessionId}`;
         detailBody.innerHTML = `<tr><td colspan="6" class="empty-state">Loading file report from Raspberry Pi...</td></tr>`;
         detailBox.classList.remove("hidden");
 
         try {
-            const resp = await fetch(`${baseUrl}/api/v1/sessions/${encodeURIComponent(sessionId)}/records`);
+            const resp = await apiFetch(`/api/v1/sessions/${encodeURIComponent(sessionId)}/records`);
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const records = await resp.json();
-            if (!Array.isArray(records) || records.length === 0) {
+            const rawRecords = await resp.json();
+            const records = (Array.isArray(rawRecords) ? rawRecords : []).map(normalizeFileRecord);
+
+            if (records.length === 0) {
                 detailBody.innerHTML = `<tr><td colspan="6" class="empty-state">No file records stored for this session.</td></tr>`;
                 return;
             }
             detailBody.innerHTML = records.map((rec) => {
-                const action = String(rec.action_taken || "ALLOW").toUpperCase();
-                const actionClass = action === "BLOCK" ? "block" : action === "QUARANTINE" ? "quarantine" : "allow";
+                const actionClass = rec.action === "BLOCK" ? "block" : rec.action === "QUARANTINE" ? "quarantine" : "allow";
                 return `
                     <tr>
-                        <td><code>${escapeHtml(rec.file_path)}</code></td>
-                        <td>${escapeHtml(rec.true_mime || "—")}</td>
-                        <td>${escapeHtml(rec.clamav_result || "Clean")}</td>
-                        <td>${escapeHtml(rec.yara_hits || "None")}</td>
-                        <td>${escapeHtml(rec.total_threat_score ?? 0)}</td>
-                        <td><span class="badge-status ${actionClass}">${escapeHtml(action)}</span></td>
+                        <td><code>${escapeHtml(rec.path)}</code></td>
+                        <td>${escapeHtml(rec.mime)}</td>
+                        <td>${escapeHtml(rec.clamav)}</td>
+                        <td>${escapeHtml(rec.yara)}</td>
+                        <td>${escapeHtml(rec.score)}</td>
+                        <td><span class="badge-status ${actionClass}">${escapeHtml(rec.action)}</span></td>
                     </tr>
                 `;
             }).join("");
@@ -408,8 +304,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function loadRaspberryPiAuditReport(baseUrl) {
-        if (!baseUrl) {
+    async function syncAllGatewayData() {
+        if (!gatewayBaseUrl) {
             setAuditDisconnectedState();
             return;
         }
@@ -418,22 +314,27 @@ document.addEventListener("DOMContentLoaded", () => {
         const sessionsBody = document.getElementById("audit-sessions-body");
         const auditList = document.getElementById("audit-list");
         const auditCount = document.getElementById("audit-log-count");
-        const hostLabel = baseUrl.replace(/^https?:\/\//i, "");
+        const hostLabel = gatewayBaseUrl.replace(/^https?:\/\//i, "");
 
         if (badge) badge.textContent = `LIVE: ${hostLabel}`;
 
         try {
             const [sessionsResp, logsResp] = await Promise.all([
-                fetch(`${baseUrl}/api/v1/sessions?limit=20`),
-                fetch(`${baseUrl}/api/v1/audit-logs?limit=50`)
+                apiFetch("/api/v1/sessions?limit=20"),
+                apiFetch("/api/v1/audit-logs?limit=50")
             ]);
 
             const sessions = sessionsResp.ok ? await sessionsResp.json() : [];
             const logs = logsResp.ok ? await logsResp.json() : [];
 
-            const metricSessions = document.getElementById("metric-sessions");
-            if (metricSessions && Array.isArray(sessions)) {
-                metricSessions.textContent = String(sessions.length);
+            let totalFiles = 0;
+            let totalThreats = 0;
+
+            if (Array.isArray(sessions)) {
+                sessions.forEach((s) => {
+                    totalFiles += Number(s.files_scanned || 0);
+                    totalThreats += Number(s.threats_detected || 0);
+                });
             }
 
             if (sessionsBody) {
@@ -461,10 +362,37 @@ document.addEventListener("DOMContentLoaded", () => {
                     sessionsBody.querySelectorAll(".btn-view-session-report").forEach((btn) => {
                         btn.addEventListener("click", () => {
                             const sid = btn.getAttribute("data-session-id");
-                            if (sid) viewSessionFileReport(baseUrl, sid);
+                            if (sid) viewSessionFileReport(sid);
                         });
                     });
+
+                    // Populate Overview Hardware File Explorer with latest session's records
+                    const latestSession = sessions[0];
+                    if (latestSession && latestSession.id) {
+                        const recResp = await apiFetch(`/api/v1/sessions/${encodeURIComponent(latestSession.id)}/records`);
+                        if (recResp.ok) {
+                            const latestRecords = await recResp.json();
+                            const norm = (Array.isArray(latestRecords) ? latestRecords : []).map(normalizeFileRecord);
+                            const qCount = norm.filter((r) => r.action === "QUARANTINE").length;
+                            const bCount = norm.filter((r) => r.action === "BLOCK").length;
+
+                            renderFileRecordsEverywhere(
+                                latestRecords,
+                                `/mnt/source_ro [${latestSession.device_name || latestSession.id}]`
+                            );
+                            updateMetricPods({
+                                sessions: sessions.length,
+                                files: totalFiles || norm.length,
+                                quarantined: qCount,
+                                blocked: bCount || totalThreats
+                            });
+                        }
+                    }
                 }
+            }
+
+            if (!Array.isArray(sessions) || sessions.length === 0) {
+                updateMetricPods({ sessions: 0, files: 0, quarantined: 0, blocked: 0 });
             }
 
             if (auditList) {
@@ -476,9 +404,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     auditList.innerHTML = logs.map((l) => {
                         const sev = String(l.severity || "INFO").toUpperCase();
                         const sevStyle = (sev === "CRITICAL" || sev === "ERROR")
-                            ? "background:rgba(255,0,85,0.15);color:var(--crimson-threat);border:1px solid rgba(255,0,85,0.35);"
+                            ? "background:var(--crimson-subtle);color:var(--crimson-threat);border:1px solid var(--crimson-threat);"
                             : sev === "WARNING"
-                            ? "background:rgba(255,183,3,0.15);color:var(--amber-hazard);border:1px solid rgba(255,183,3,0.35);"
+                            ? "background:var(--amber-subtle);color:var(--amber-hazard);border:1px solid var(--amber-hazard);"
                             : "";
                         return `
                             <div class="audit-item">
@@ -490,204 +418,249 @@ document.addEventListener("DOMContentLoaded", () => {
                     }).join("");
                 }
             }
-        } catch (_) {
+        } catch (err) {
             setAuditDisconnectedState(`Unable to reach Raspberry Pi at ${hostLabel}.`);
+            appendLog("warning", `[SYNC ERROR] ${err.message || "Failed to fetch Pi state"}`);
         }
+    }
+
+    // =========================================================================
+    // GATEWAY CONNECTION MODAL & WEBSOCKET LINK
+    // =========================================================================
+
+    const connectModal = document.getElementById("connect-modal");
+    const btnScanProjectM = document.getElementById("btn-scan-project-m");
+    const btnCloseConnectModal = document.getElementById("btn-close-connect-modal");
+    const btnCancelConnect = document.getElementById("btn-cancel-connect");
+    const connectForm = document.getElementById("gateway-connect-form");
+    const endpointInput = document.getElementById("gateway-endpoint-input");
+    const tokenInput = document.getElementById("gateway-token-input");
+    const mixedContentWarning = document.getElementById("mixed-content-warning");
+    const connectModalStatus = document.getElementById("connect-modal-status");
+    const btnConnectSubmit = document.getElementById("btn-connect-submit");
+    const sidebarBeacon = document.getElementById("sidebar-beacon");
+    const sidebarConnStatus = document.getElementById("sidebar-conn-status");
+    const deviceBadge = document.getElementById("device-badge");
+    const wsLiveBadge = document.getElementById("ws-live-badge");
+
+    function checkMixedContentWarning(url) {
+        if (!mixedContentWarning) return;
+        const pageIsHttps = window.location.protocol === "https:";
+        const targetIsHttp = /^http:\/\//i.test(url);
+        if (pageIsHttps && targetIsHttp) {
+            mixedContentWarning.textContent =
+                "[BROWSER SECURITY] You are viewing this dashboard over HTTPS (GitHub Pages), so browsers block plain http:// requests. Use a Tailscale HTTPS URL (https://scannerpi.<tailnet>.ts.net) or open dashboard/index.html locally.";
+            mixedContentWarning.classList.remove("hidden");
+        } else {
+            mixedContentWarning.classList.add("hidden");
+        }
+    }
+
+    function openConnectModal() {
+        if (!connectModal) return;
+        const savedUrl = localStorage.getItem(STORAGE_KEYS.endpoint) || DEFAULT_PI_ENDPOINT;
+        const savedToken = localStorage.getItem(STORAGE_KEYS.token) || "";
+        if (endpointInput) endpointInput.value = savedUrl;
+        if (tokenInput) tokenInput.value = savedToken;
+        if (connectModalStatus) connectModalStatus.classList.add("hidden");
+        checkMixedContentWarning(savedUrl);
+        connectModal.classList.remove("hidden");
+    }
+
+    function closeConnectModal() {
+        if (connectModal) connectModal.classList.add("hidden");
+    }
+
+    if (endpointInput) {
+        endpointInput.addEventListener("input", () => {
+            checkMixedContentWarning(normalizeEndpointUrl(endpointInput.value));
+        });
+    }
+
+    document.querySelectorAll(".preset-endpoint-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const url = btn.getAttribute("data-url") || "";
+            if (endpointInput) {
+                endpointInput.value = url;
+                checkMixedContentWarning(url);
+            }
+        });
+    });
+
+    function setConnectionUiState(connected, hostLabel = "") {
+        if (btnScanProjectM) {
+            btnScanProjectM.textContent = connected ? "⏏️ DISCONNECT PI" : "🔗 CONNECT PI";
+        }
+        if (sidebarBeacon) {
+            sidebarBeacon.classList.toggle("online", connected);
+        }
+        if (sidebarConnStatus) {
+            sidebarConnStatus.innerHTML = connected
+                ? `LINK: <strong>${escapeHtml(hostLabel)}</strong>`
+                : `LINK: <strong>STANDBY</strong>`;
+        }
+        if (deviceBadge) {
+            deviceBadge.textContent = connected ? `LIVE: ${hostLabel}` : "NO GATEWAY LINKED";
+        }
+        if (wsLiveBadge) {
+            wsLiveBadge.textContent = connected ? "CONNECTED" : "IDLE";
+        }
+    }
+
+    function disconnectGateway() {
+        if (gatewayWs) {
+            try { gatewayWs.close(); } catch (_) {}
+            gatewayWs = null;
+        }
+        gatewayBaseUrl = null;
+        setConnectionUiState(false);
+        setAuditDisconnectedState();
+        appendLog("info", "[DISCONNECT] Unlinked from Raspberry Pi gateway.");
     }
 
     function connectWebSocketAndSync(baseUrl) {
         gatewayBaseUrl = baseUrl;
+        const hostLabel = baseUrl.replace(/^https?:\/\//i, "");
+        setConnectionUiState(true, hostLabel);
+
         if (gatewayWs) {
             try { gatewayWs.close(); } catch (_) {}
         }
-        const wsUrl = baseUrl.replace(/^http/i, "ws") + "/ws/scan-events";
+
+        const wsProto = baseUrl.startsWith("https://") ? "wss://" : "ws://";
+        const tokenQuery = gatewayToken ? `?token=${encodeURIComponent(gatewayToken)}` : "";
+        const wsUrl = `${wsProto}${hostLabel}/ws/scan-events${tokenQuery}`;
+
         try {
             gatewayWs = new WebSocket(wsUrl);
             gatewayWs.onopen = () => {
-                appendLog("success", `[WS LIVE] Connected to Raspberry Pi telemetry stream (${wsUrl})`);
+                if (wsLiveBadge) wsLiveBadge.textContent = "WS LIVE";
+                appendLog("success", `[WS LIVE] Telemetry stream connected (${wsUrl})`);
             };
             gatewayWs.onmessage = (event) => {
                 try {
                     const msg = JSON.parse(event.data);
-                    appendLog("info", `[PI EVENT: ${msg.type}] ${JSON.stringify(msg.data)}`);
-                    if (msg.type && /scan|audit|complete|policy/i.test(msg.type)) {
-                        loadRaspberryPiAuditReport(gatewayBaseUrl);
+                    const evType = String(msg.type || "EVENT");
+                    const data = msg.data || {};
+                    appendLog("info", `[PI: ${evType}] ${JSON.stringify(data)}`);
+
+                    if (typeof data.stage === "number") {
+                        updateStageStepper(data.stage);
+                    }
+                    if (/scan|audit|complete|policy|record/i.test(evType)) {
+                        syncAllGatewayData();
                     }
                 } catch (_) {
                     appendLog("info", `[PI EVENT] ${event.data}`);
                 }
             };
+            gatewayWs.onclose = () => {
+                if (gatewayBaseUrl && wsLiveBadge) {
+                    wsLiveBadge.textContent = "POLLING";
+                }
+            };
             gatewayWs.onerror = () => {
-                appendLog("warning", `[WS] WebSocket connection error on ${wsUrl}`);
+                appendLog("warning", `[WS] Telemetry socket unavailable on ${wsUrl}; using REST sync.`);
             };
         } catch (_) {}
 
-        loadRaspberryPiAuditReport(baseUrl);
+        syncAllGatewayData();
     }
 
-    function startGatewayConnection(type) {
-        interfaceSelection.classList.add("hidden");
-        detectionRadar.classList.remove("hidden");
-        discoveredDevice.classList.add("hidden");
-
-        const wifiPanel = document.getElementById("wifi-connect-panel");
-        const radarSub = document.getElementById("radar-sub-text");
-
-        if (type === "wifi") {
-            radarStatusText.textContent = "DEVICES ON SAME WIFI";
-            if (radarSub) radarSub.textContent = "Select a device connected to your WiFi to establish link";
-            if (wifiPanel) wifiPanel.classList.remove("hidden");
-            scanWifiDevices();
-            return;
-        }
-
-        if (wifiPanel) wifiPanel.classList.add("hidden");
-        radarStatusText.textContent = "NEGOTIATING WIRED USB BUS PROTOCOL (OTG DIRECT)...";
-        if (radarSub) radarSub.textContent = "Establishing isolated hardware socket with Raspberry Pi security kernel";
-
-        setTimeout(() => {
-            const preset = connectionPresets[type];
-            activeConnectionData = preset;
-            deviceIcon.textContent = preset.icon;
-            deviceName.textContent = preset.name.toUpperCase();
-            deviceDetails.textContent = preset.details;
-            radarStatusText.textContent = "⚡ HARDWARE GATEWAY PERIPHERAL LINK ESTABLISHED";
-            discoveredDevice.classList.remove("hidden");
-        }, 1200);
-    }
-
-    const btnWifiBack = document.getElementById("btn-wifi-back");
-    const wifiScanStatus = document.getElementById("wifi-scan-status");
-    const wifiDeviceList = document.getElementById("wifi-device-list");
-
-    if (btnWifiBack) {
-        btnWifiBack.addEventListener("click", () => {
-            detectionRadar.classList.add("hidden");
-            interfaceSelection.classList.remove("hidden");
-        });
-    }
-
-    async function connectToWifiHost(rawHost) {
-        const host = normalizeHost(rawHost);
-        if (!host) return;
-        if (wifiScanStatus) wifiScanStatus.textContent = `Connecting to ${host}...`;
-        const res = await probeGatewayHealth(host, 2500);
-        if (!res) {
-            if (wifiScanStatus) {
-                wifiScanStatus.textContent = `Could not connect to ${host} (port 8000 not responding).`;
-            }
-            return;
-        }
-
-        gatewayBaseUrl = `http://${res.host}`;
-        activeConnectionData = {
-            icon: "📶",
-            name: `${res.data.appliance || "Raspberry Pi Gateway"} (${res.host})`,
-            details: `Status: ${res.data.status} | ClamAV: ${res.data.clamav} | YARA: ${res.data.yara}`,
-            badge: `📶 WIFI LIVE [${res.host}]`
-        };
-        const wifiPanel = document.getElementById("wifi-connect-panel");
-        if (wifiPanel) wifiPanel.classList.add("hidden");
-        deviceIcon.textContent = activeConnectionData.icon;
-        deviceName.textContent = activeConnectionData.name.toUpperCase();
-        deviceDetails.textContent = activeConnectionData.details;
-        radarStatusText.textContent = "⚡ WIFI GATEWAY CONNECTED";
-        discoveredDevice.classList.remove("hidden");
-    }
-
-    async function scanWifiDevices() {
-        if (wifiDeviceList) wifiDeviceList.innerHTML = "";
-        if (wifiScanStatus) wifiScanStatus.textContent = "Scanning devices on your WiFi...";
-
-        try {
-            const apiResp = await fetch("/api/v1/network/devices");
-            if (apiResp.ok) {
-                const payload = await apiResp.json();
-                const devs = payload.devices || [];
-                if (devs.length > 0) {
-                    if (wifiScanStatus) wifiScanStatus.textContent = `PC IP: ${payload.local_ip} — ${devs.length} device(s) found:`;
-                    devs.forEach((d) => {
-                        const row = document.createElement("div");
-                        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:var(--panel-border);background:var(--bg-surface);";
-                        const info = document.createElement("div");
-                        info.style.cssText = "font-family:var(--font-mono);font-size:0.78rem;display:flex;flex-direction:column;gap:2px;";
-                        const displayName = d.name && d.name !== d.ip ? `${d.name} (${d.ip})` : d.ip;
-                        info.innerHTML = `<span><strong>${displayName}</strong></span><small style="opacity:0.75;">Type: ${d.device_type || "Network Device"} • ${d.mac}</small>`;
-                        const btn = document.createElement("button");
-                        btn.type = "button";
-                        btn.className = "btn-cyber-laser";
-                        btn.style.cssText = "width:auto;padding:6px 14px;font-size:0.72rem;";
-                        if (d.is_raspberry_pi) {
-                            btn.textContent = "CONNECT PI 5";
-                            btn.addEventListener("click", () => connectToWifiHost(`${d.ip}:8000`));
-                        } else {
-                            btn.textContent = d.device_type || "NOT PI 5";
-                            btn.disabled = true;
-                            btn.style.opacity = "0.45";
-                            btn.style.cursor = "not-allowed";
-                        }
-                        row.appendChild(info);
-                        row.appendChild(btn);
-                        if (wifiDeviceList) wifiDeviceList.appendChild(row);
-                    });
-                    return;
-                }
-            }
-        } catch (_) {}
-
-        if (wifiScanStatus) {
-            wifiScanStatus.textContent = "No WiFi devices returned (open via local app / http://127.0.0.1:8000 to scan your PC's WiFi).";
-        }
-    }
-
-    // Open Dashboard Button
-    if (btnOpenDashboard) {
-        btnOpenDashboard.addEventListener("click", () => {
-            if (loginPage) loginPage.classList.add("hidden");
-            if (dashboardApp) dashboardApp.classList.remove("hidden");
-
-            if (activeConnectionData) {
-                if (deviceBadge) {
-                    deviceBadge.innerHTML = `<span>${activeConnectionData.badge}</span>`;
-                }
-                appendLog("success", `[SOCKET LINK] Established hardware communications channel via ${activeConnectionData.name}`);
-            }
+    if (btnScanProjectM) {
+        btnScanProjectM.addEventListener("click", () => {
             if (gatewayBaseUrl) {
-                connectWebSocketAndSync(gatewayBaseUrl);
+                disconnectGateway();
+            } else {
+                openConnectModal();
             }
         });
     }
 
-    // Switch / Reconnect Connection Button
-    if (btnSwitchDevice) {
-        btnSwitchDevice.addEventListener("click", () => {
-            if (dashboardApp) dashboardApp.classList.add("hidden");
-            if (loginPage) loginPage.classList.remove("hidden");
-            if (interfaceSelection) interfaceSelection.classList.remove("hidden");
-            if (detectionRadar) detectionRadar.classList.add("hidden");
+    if (btnCloseConnectModal) btnCloseConnectModal.addEventListener("click", closeConnectModal);
+    if (btnCancelConnect) btnCancelConnect.addEventListener("click", closeConnectModal);
+    if (connectModal) {
+        connectModal.addEventListener("click", (e) => {
+            if (e.target === connectModal) closeConnectModal();
         });
     }
 
-    // Navigation Tab Switching
-    navLinks.forEach(link => {
+    if (connectForm) {
+        connectForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const normalizedUrl = normalizeEndpointUrl(endpointInput ? endpointInput.value : "");
+            if (!normalizedUrl) return;
+
+            gatewayToken = tokenInput ? tokenInput.value.trim() : "";
+            const btnText = btnConnectSubmit ? btnConnectSubmit.querySelector(".btn-text") : null;
+            const btnSpinner = btnConnectSubmit ? btnConnectSubmit.querySelector(".btn-spinner") : null;
+
+            if (btnConnectSubmit) btnConnectSubmit.disabled = true;
+            if (btnText) btnText.textContent = "PROBING HEALTH...";
+            if (btnSpinner) btnSpinner.classList.remove("hidden");
+
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 3500);
+                const resp = await fetch(`${normalizedUrl}/api/v1/health`, {
+                    headers: buildHeaders(),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const health = await resp.json();
+
+                localStorage.setItem(STORAGE_KEYS.endpoint, normalizedUrl);
+                localStorage.setItem(STORAGE_KEYS.token, gatewayToken);
+
+                appendLog(
+                    "success",
+                    `[PAIRED] ${health.appliance || "scannerpi"} (${normalizedUrl}) | Status: ${health.status || "ONLINE"}`
+                );
+                closeConnectModal();
+                connectWebSocketAndSync(normalizedUrl);
+            } catch (err) {
+                if (connectModalStatus) {
+                    connectModalStatus.className = "cyber-alert error";
+                    connectModalStatus.textContent = `[UNREACHABLE] Could not reach ${normalizedUrl}/api/v1/health (${err.name === "AbortError" ? "Timeout" : err.message}). Ensure Tailscale is up and the Pi API service is running.`;
+                    connectModalStatus.classList.remove("hidden");
+                }
+            } finally {
+                if (btnConnectSubmit) btnConnectSubmit.disabled = false;
+                if (btnText) btnText.textContent = "VERIFY & PAIR";
+                if (btnSpinner) btnSpinner.classList.add("hidden");
+            }
+        });
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION & AUDIT CONTROLS
+    // =========================================================================
+
+    const navLinks = document.querySelectorAll(".nav-link");
+    const tabContents = document.querySelectorAll(".tab-content");
+    const pageTitle = document.getElementById("page-title");
+
+    navLinks.forEach((link) => {
         link.addEventListener("click", (e) => {
             e.preventDefault();
             const tabId = link.getAttribute("data-tab");
 
-            navLinks.forEach(l => l.classList.remove("active"));
-            tabContents.forEach(t => t.classList.remove("active"));
+            navLinks.forEach((l) => l.classList.remove("active"));
+            tabContents.forEach((t) => t.classList.remove("active"));
 
             link.classList.add("active");
             const targetTab = document.getElementById(`tab-${tabId}`);
             if (targetTab) targetTab.classList.add("active");
-            
-            const linkText = link.querySelector(".nav-text") 
-                ? link.querySelector(".nav-text").textContent 
+
+            const linkText = link.querySelector(".nav-text")
+                ? link.querySelector(".nav-text").textContent
                 : link.textContent.trim();
             if (pageTitle) pageTitle.textContent = linkText;
 
-            if (tabId === "audit") {
-                loadRaspberryPiAuditReport(gatewayBaseUrl);
+            if (tabId === "audit" && gatewayBaseUrl) {
+                syncAllGatewayData();
             }
         });
     });
@@ -695,7 +668,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnRefreshAudit = document.getElementById("btn-refresh-audit");
     if (btnRefreshAudit) {
         btnRefreshAudit.addEventListener("click", () => {
-            loadRaspberryPiAuditReport(gatewayBaseUrl);
+            syncAllGatewayData();
         });
     }
 
@@ -708,16 +681,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // =========================================================================
-    // REAL-TIME 9-STAGE CIRCUIT STEPPER & INSPECTION ENGINE
+    // 9-STAGE CIRCUIT STEPPER & LOCAL SIMULATION
     // =========================================================================
-
-    let isDemoRunning = false;
-    if (btnRunDemo) {
-        btnRunDemo.addEventListener("click", () => {
-            if (isDemoRunning) return;
-            runFullDemoScan();
-        });
-    }
 
     function formatStageNum(num) {
         return num < 10 ? `0${num}` : `${num}`;
@@ -737,8 +702,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 } else if (i === activeStageNum) {
                     node.classList.add("active");
                     if (circle) circle.textContent = formatStageNum(i);
-                } else {
-                    if (circle) circle.textContent = formatStageNum(i);
+                } else if (circle) {
+                    circle.textContent = formatStageNum(i);
                 }
             }
 
@@ -753,18 +718,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    const btnRunDemo = document.getElementById("btn-run-demo");
+    if (btnRunDemo) {
+        btnRunDemo.addEventListener("click", () => {
+            if (!isDemoRunning) runFullDemoScan();
+        });
+    }
+
     function runFullDemoScan() {
         isDemoRunning = true;
         if (btnRunDemo) {
             btnRunDemo.disabled = true;
-            btnRunDemo.textContent = "⏳ INSPECTION IN PROGRESS...";
+            btnRunDemo.textContent = "⏳ SIMULATING...";
         }
 
         const progressBar = document.getElementById("scan-progress-bar");
         const statusText = document.getElementById("scan-status-text");
         const scanBadge = document.getElementById("scan-badge");
-        const resultsTable = document.getElementById("results-table-body");
-        const quarantineTable = document.getElementById("quarantine-table-body");
         const auditList = document.getElementById("audit-list");
 
         if (scanBadge) {
@@ -772,228 +742,91 @@ document.addEventListener("DOMContentLoaded", () => {
             scanBadge.className = "scan-state-badge active";
         }
 
-        resultsTable.innerHTML = "";
-        quarantineTable.innerHTML = "";
-
         const mockFiles = [
-            { path: "/mnt/source_ro/project_proposal.pdf", size: "1.4 MB", hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", type: "application/pdf", tts: 0, action: "ALLOW" },
-            { path: "/mnt/source_ro/system_architecture.png", size: "2.8 MB", hash: "8f4e3c2b1a0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4", type: "image/png", tts: 5, action: "ALLOW" },
-            { path: "/mnt/source_ro/encrypted_backup.zip", size: "18.5 MB", hash: "7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8", type: "application/zip", tts: 45, action: "QUARANTINE", reason: "Extension Mismatch / Suspect Archive Depth" },
-            { path: "/mnt/source_ro/firmware_update.exe", size: "4.2 MB", hash: "27c346894c0a525287b32524a87c1d7e2e850b6a95f5c9e1e2d3c4b5a6f7e8d", type: "application/x-dosexec", tts: 100, action: "BLOCK", reason: "ClamAV Signature Hit: Win32.Trojan.Agent-1049" }
+            { file_path: "/mnt/source_ro/project_proposal.pdf", file_size: 1468006, sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", true_mime: "application/pdf", total_threat_score: 0, action_taken: "ALLOW" },
+            { file_path: "/mnt/source_ro/system_architecture.png", file_size: 2936012, sha256: "8f4e3c2b1a0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4", true_mime: "image/png", total_threat_score: 5, action_taken: "ALLOW" },
+            { file_path: "/mnt/source_ro/encrypted_backup.zip", file_size: 19398656, sha256: "7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8", true_mime: "application/zip", total_threat_score: 45, action_taken: "QUARANTINE", reason: "Extension Mismatch / Suspect Archive Depth" },
+            { file_path: "/mnt/source_ro/firmware_update.exe", file_size: 4404019, sha256: "27c346894c0a525287b32524a87c1d7e2e850b6a95f5c9e1e2d3c4b5a6f7e8d", true_mime: "application/x-dosexec", total_threat_score: 100, action_taken: "BLOCK", reason: "ClamAV Signature Hit: Win32.Trojan.Agent-1049" }
         ];
 
-        // Stage 1 & 2 setup
+        const processedSoFar = [];
+
         updateStageStepper(1);
-        appendLog("info", "[STAGE 1: UDEV] Device Detection: pyudev registered removable media insertion. Session #GW-9041 created.");
+        appendLog("info", "[SIMULATION: STAGE 01] udev registered removable media insertion. Session #SIM-9041 created.");
 
         setTimeout(() => {
             updateStageStepper(2);
             if (scanBadge) scanBadge.textContent = "STATUS: INSPECTING [STAGE 02]";
-            appendLog("info", "[STAGE 2: MOUNT] Kernel Read-Only: Source partition bound ro at /mnt/source_ro; OverlayFS volatile RAM tmpfs active.");
-        }, 600);
+            appendLog("info", "[SIMULATION: STAGE 02] Partition mounted read-only (ro,nosuid,nodev,noexec).");
+        }, 500);
 
         setTimeout(() => {
             updateStageStepper(3);
             if (scanBadge) scanBadge.textContent = "STATUS: INSPECTING [STAGE 03]";
-            appendLog("info", "[STAGE 3: QUOTA] Storage Quota: Partition verified within hardware gateway quota limit (64GB threshold).");
-        }, 1200);
+            appendLog("info", "[SIMULATION: STAGE 03] Single-pass staging copy + SHA-256 hashing completed; media unmounted.");
+        }, 1000);
 
         let step = 0;
         const totalSteps = mockFiles.length;
 
-        // Process files through stages 4 to 8
         const interval = setInterval(() => {
             step++;
             const pct = Math.round((step / totalSteps) * 100);
             const currentFile = mockFiles[step - 1];
+            processedSoFar.push(currentFile);
 
-            // Advance through stages 4, 5, 6, 7, 8
-            const activeStage = 3 + step;
-            updateStageStepper(Math.min(activeStage, 8));
+            const activeStage = Math.min(3 + step, 8);
+            updateStageStepper(activeStage);
 
-            if (scanBadge) {
-                scanBadge.textContent = `STATUS: INSPECTING [STAGE 0${Math.min(activeStage, 8)}]`;
+            if (scanBadge) scanBadge.textContent = `STATUS: INSPECTING [STAGE 0${activeStage}]`;
+            if (progressBar) progressBar.style.width = `${pct}%`;
+            if (statusText) statusText.textContent = `Evaluating Heuristics (${pct}%): Stage 0${activeStage}/09 - ${currentFile.file_path}`;
+
+            renderFileRecordsEverywhere(processedSoFar, "/mnt/source_ro [SIMULATION #SIM-9041]");
+
+            const qCount = processedSoFar.filter((f) => f.action_taken === "QUARANTINE").length;
+            const bCount = processedSoFar.filter((f) => f.action_taken === "BLOCK").length;
+            updateMetricPods({
+                sessions: 1,
+                files: processedSoFar.length,
+                quarantined: qCount,
+                blocked: bCount
+            });
+
+            if (currentFile.action_taken === "ALLOW") {
+                appendLog("success", `[ALLOW] Verified benign: ${currentFile.file_path} (TTS = ${currentFile.total_threat_score})`);
+            } else if (currentFile.action_taken === "QUARANTINE") {
+                appendLog("warning", `[QUARANTINE] Isolated (${currentFile.reason}): ${currentFile.file_path}`);
+            } else {
+                appendLog("danger", `[BLOCK] Threat neutralized (${currentFile.reason}): ${currentFile.file_path}`);
             }
-
-            progressBar.style.width = `${pct}%`;
-            statusText.textContent = `Evaluating Heuristics (${pct}%): Stage 0${activeStage}/09 - Inspecting ${currentFile.path}`;
-
-            // Append File Result
-            const row = document.createElement("tr");
-            let badgeClass = currentFile.action.toLowerCase();
-            row.innerHTML = `
-                <td><code>${currentFile.path}</code></td>
-                <td>${currentFile.size}</td>
-                <td><code>${currentFile.hash.substring(0, 16)}...</code></td>
-                <td>${currentFile.type}</td>
-                <td><strong>${currentFile.tts}/100</strong></td>
-                <td><span class="badge-status ${badgeClass}">${currentFile.action}</span></td>
-            `;
-            resultsTable.appendChild(row);
-
-            // Log details
-            if (currentFile.action === "ALLOW") {
-                appendLog("success", `[STAGE 8: ALLOW] Verified benign: ${currentFile.path} (TTS Score = ${currentFile.tts})`);
-            } else if (currentFile.action === "QUARANTINE") {
-                appendLog("warning", `[STAGE 8: QUARANTINE] Isolated to Quarantine SSD (${currentFile.reason}): ${currentFile.path}`);
-                addQuarantineRow(currentFile);
-            } else if (currentFile.action === "BLOCK") {
-                appendLog("danger", `[STAGE 8: BLOCK] Malicious threat blocked from host interface (${currentFile.reason}): ${currentFile.path}`);
-            }
-
-            // Update Metrics
-            document.getElementById("metric-sessions").textContent = "1";
-            document.getElementById("metric-files").textContent = step;
-            document.getElementById("metric-quarantine").textContent = mockFiles.filter(f => f.action === "QUARANTINE" && mockFiles.indexOf(f) < step).length;
-            document.getElementById("metric-blocked").textContent = mockFiles.filter(f => f.action === "BLOCK" && mockFiles.indexOf(f) < step).length;
 
             if (step >= totalSteps) {
                 clearInterval(interval);
-
-                // Stage 9: SQLite WAL Audit Log
                 setTimeout(() => {
                     updateStageStepper(9);
                     isDemoRunning = false;
                     if (btnRunDemo) {
                         btnRunDemo.disabled = false;
-                        btnRunDemo.textContent = "▶️ EXECUTE 9-STAGE SCAN";
+                        btnRunDemo.textContent = "▶ SIMULATE SCAN";
                     }
-                    statusText.textContent = "✅ Stage 09 Complete - Ledger cryptographically sealed in SQLite WAL database";
+                    if (statusText) statusText.textContent = "✅ Stage 09 Complete - Audit ledger sealed in SQLite WAL";
                     if (scanBadge) {
                         scanBadge.textContent = "AUDIT COMPLETE // ARMED";
                         scanBadge.className = "scan-state-badge";
-                        scanBadge.style.background = "rgba(0, 255, 157, 0.15)";
-                        scanBadge.style.color = "var(--emerald-neon)";
-                        scanBadge.style.border = "1px solid var(--emerald-neon)";
                     }
-                    appendLog("info", "[STAGE 9: WAL] Logging Engine: Session audit ledger committed. fsync() flushed to SQLite WAL.");
+                    appendLog("info", "[SIMULATION: STAGE 09] Session audit ledger committed to SQLite WAL.");
 
-                    // Add to audit list
-                    const auditEntry = document.createElement("div");
-                    auditEntry.className = "audit-item";
-                    auditEntry.innerHTML = `<span class="badge info">SESSION</span> <span>[Session #GW-9041] 9-Stage Pipeline Completed: 4 file objects examined (2 ALLOW, 1 QUARANTINE, 1 BLOCK)</span>`;
-                    auditList.prepend(auditEntry);
-                }, 900);
+                    if (auditList) {
+                        const auditEntry = document.createElement("div");
+                        auditEntry.className = "audit-item";
+                        auditEntry.innerHTML = `<span class="badge info">SIMULATION</span> <span>[Session #SIM-9041] 4 objects inspected (2 ALLOW, 1 QUARANTINE, 1 BLOCK)</span>`;
+                        auditList.prepend(auditEntry);
+                    }
+                }, 700);
             }
-        }, 1100);
+        }, 900);
     }
 
-    // =========================================================================
-    // PROJECT M DEVICE SCANNER & PAIR REQUEST
-    // =========================================================================
-    const btnScanProjectM = document.getElementById("btn-scan-project-m");
-    const pairBanner = document.getElementById("project-m-pair-banner");
-    const pairText = document.getElementById("project-m-pair-text");
-    const btnAcceptPair = document.getElementById("btn-accept-pair");
-    const btnDismissPair = document.getElementById("btn-dismiss-pair");
-    const sidebarConnStatus = document.getElementById("sidebar-conn-status");
-    let detectedProjectMHost = null;
-    let isProjectMConnected = false;
-
-    function isProjectMDevice(dev) {
-        const name = (dev.name || "").toLowerCase();
-        return name.includes("scannerpi") || name.includes("scanner-pi") || name.includes("scanner pi");
-    }
-
-    function setConnectedState(connected, label = "") {
-        isProjectMConnected = connected;
-        if (btnScanProjectM) {
-            btnScanProjectM.disabled = false;
-            btnScanProjectM.textContent = connected ? "⏏️ EJECT / DISCONNECT" : "🔍 START SCANNING";
-        }
-        if (sidebarConnStatus) {
-            sidebarConnStatus.innerHTML = connected
-                ? `PAIRED: <strong>${label || "PROJECT M"}</strong>`
-                : `SYSTEM: <strong>ARMED // ONLINE</strong>`;
-        }
-    }
-
-    async function scanForProjectM() {
-        if (isProjectMConnected) {
-            if (gatewayWs) {
-                try { gatewayWs.close(); } catch (_) {}
-                gatewayWs = null;
-            }
-            gatewayBaseUrl = null;
-            detectedProjectMHost = null;
-            setConnectedState(false);
-            setAuditDisconnectedState();
-            appendLog("info", "[DISCONNECT] Ejected and disconnected from Project M.");
-            return;
-        }
-
-        if (btnScanProjectM) {
-            btnScanProjectM.disabled = true;
-            btnScanProjectM.textContent = "⏳ SCANNING...";
-        }
-        appendLog("info", "[SCAN] Scanning WiFi and Wired interfaces for 'scannerPi'...");
-
-        let found = null;
-        try {
-            const resp = await fetch("/api/v1/network/devices");
-            if (resp.ok) {
-                const payload = await resp.json();
-                const devs = payload.devices || [];
-                found = devs.find((d) => isProjectMDevice(d)) || devs.find((d) => d.is_raspberry_pi);
-            }
-        } catch (_) {}
-
-        if (btnScanProjectM) {
-            btnScanProjectM.disabled = false;
-            btnScanProjectM.textContent = "🔍 START SCANNING";
-        }
-
-        if (found) {
-            detectedProjectMHost = `${found.ip}:8000`;
-            const label = found.name && found.name !== found.ip ? `${found.name} (${found.ip})` : found.ip;
-            if (pairText) pairText.textContent = `Device '${label}' detected — Pair request sent!`;
-            if (pairBanner) pairBanner.classList.remove("hidden");
-            appendLog("success", `[PAIR REQUEST] Sent pair request to ${label}`);
-        } else {
-            appendLog("warning", "[SCAN] No device named 'scannerPi' found on WiFi/Wired yet.");
-        }
-    }
-
-    if (btnScanProjectM) {
-        btnScanProjectM.addEventListener("click", scanForProjectM);
-    }
-    if (btnAcceptPair) {
-        btnAcceptPair.addEventListener("click", () => {
-            if (detectedProjectMHost) {
-                connectWebSocketAndSync(`http://${detectedProjectMHost}`);
-                setConnectedState(true, detectedProjectMHost);
-            }
-            if (pairBanner) pairBanner.classList.add("hidden");
-        });
-    }
-    if (btnDismissPair) {
-        btnDismissPair.addEventListener("click", () => {
-            if (pairBanner) pairBanner.classList.add("hidden");
-        });
-    }
-
-    // Expose demo scan runner globally for testing/simulation
     window.runFullDemoScan = runFullDemoScan;
-
-    function addQuarantineRow(file) {
-        const quarantineTable = document.getElementById("quarantine-table-body");
-        const qRow = document.createElement("tr");
-        qRow.innerHTML = `
-            <td><code>${file.path.split('/').pop()}</code></td>
-            <td>${file.reason}</td>
-            <td><strong>${file.tts}</strong></td>
-            <td><code>/mnt/quarantine/${file.hash.substring(0, 12)}_${file.path.split('/').pop()}</code></td>
-        `;
-        quarantineTable.appendChild(qRow);
-    }
-
-    function appendLog(type, message) {
-        const logContainer = document.getElementById("event-log");
-        if (!logContainer) return;
-        const entry = document.createElement("div");
-        entry.className = `log-entry ${type}`;
-        entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
-        logContainer.appendChild(entry);
-        logContainer.scrollTop = logContainer.scrollHeight;
-    }
 });
